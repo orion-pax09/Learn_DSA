@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>BST Deletion Lab</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6fb,#0e1220);--p:light-dark(#fff,#171c2e);--tx:light-dark(#1b2233,#e6e9f5);--mu:light-dark(#6b7490,#8e97b8);--bd:light-dark(#dde2ef,#2a3150);--ac:#4f6df5;--tmp:#f59e0b;--bad:#ef4444;--ok:#22c55e;--code:light-dark(#eef1fa,#11162a);--hl:light-dark(#fff1a8,#4a4410);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%;margin:0}body{font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--tx)}
+#app{display:grid;grid-template-columns:215px 1fr;height:100%}
+#sb{background:var(--p);border-right:1px solid var(--bd);padding:14px 10px;overflow:auto}
+#sb h1{font-size:16px;margin:0 6px 12px}
+#sb button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--tx);padding:8px 10px;border-radius:8px;font:inherit;font-size:13.5px;cursor:pointer}
+#sb button.on{background:var(--ac);color:#fff}#sb button:hover:not(.on){background:var(--code)}
+main{display:flex;flex-direction:column;min-width:0;height:100%}
+header{padding:10px 16px 4px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start}
+header h2{margin:0;font-size:19px}header p{margin:2px 0 0;color:var(--mu);font-size:13px;max-width:60ch}
+.tools{display:flex;gap:8px;align-items:center;font-size:13px}
+select,input[type=number],input[type=text]{background:var(--p);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:5px 8px;font:inherit;font-size:13px}
+button{font:inherit}
+#ctl{padding:0 16px 6px;font-size:13px;display:flex;gap:8px;flex-wrap:wrap}#ctl:empty{display:none}
+#lab{flex:1;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:12px;padding:6px 16px;min-height:0}
+#viz{position:relative;background:var(--p);border:1px solid var(--bd);border-radius:14px;min-height:260px;overflow:hidden}
+#vz{width:100%;height:100%}
+#bf{position:absolute;left:8px;top:8px;width:96px;font-size:10px;color:var(--mu);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:3px}
+.mini svg{width:100%;height:auto;max-height:120px;display:block}
+aside{display:flex;flex-direction:column;gap:10px;min-height:0}
+#mn{font:12.5px ui-monospace,Menlo,monospace;background:var(--code);border-radius:10px;padding:5px 10px}#mn.on,#code div.on{background:var(--hl)}
+#code{flex:1 1 45%;min-height:140px;overflow:auto;position:relative;background:var(--code);border-radius:12px;padding:6px 0;font:12.5px/1.5 ui-monospace,Menlo,monospace}
+#code div{white-space:pre;padding:0 10px;min-height:1.5em;cursor:pointer}#code span{color:var(--mu);display:inline-block;width:2.2em}
+#ex{background:var(--p);border:1px solid var(--bd);border-radius:12px;padding:10px 14px;cursor:default}
+#ex h4{margin:0 0 4px;color:var(--ac)}#ex p{margin:0}#ex.bl p{filter:blur(6px);cursor:pointer}#ex.bl::after{content:"Dry-run: predict this step first, then click to reveal";display:block;font-size:12px;color:var(--mu);margin-top:4px}
+code{background:var(--code);padding:1px 5px;border-radius:5px;font-size:.92em}
+#tr{display:none;background:var(--p);border:1px solid var(--bd);border-radius:12px;padding:8px 14px;font:12.5px ui-monospace,monospace}
+.tron #tr{display:block}#tr div{padding:1px 0}#tr .top{color:var(--ac);font-weight:700}
+#lab.vc{grid-template-columns:1fr}#lab.vc #viz,#lab.va #code,#lab.va #mn{display:none}
+#bar{display:flex;gap:10px;align-items:center;padding:8px 16px 12px}
+#bar button,.b{background:var(--ac);color:#fff;border:0;border-radius:9px;padding:7px 14px;cursor:pointer}
+#bar button:disabled{opacity:.4;cursor:default}#rs{background:var(--bd)!important;color:var(--tx)!important}
+.pg{flex:1;height:8px;background:var(--bd);border-radius:5px;overflow:hidden}.pg i{display:block;height:100%;background:var(--ok);transition:width .3s}
+#sc{font-size:13px;white-space:nowrap}
+#pr{flex:1;overflow:auto;padding:4px 16px 20px;max-width:900px}#pr label{display:block;padding:2px 0}#pr .fb{font-size:13px;margin:4px 0;min-height:1em}
+.cands{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}.cd{border:1px solid var(--bd);border-radius:10px;padding:6px;background:var(--p)}
+#pr input[type=text]{width:100%;margin:2px 0}
+/* tree */
+.nd circle{fill:var(--p);stroke:var(--mu);stroke-width:2;transition:fill .3s,stroke .3s}
+.nd text{text-anchor:middle;fill:var(--tx);font:600 14px system-ui}
+.nd.path circle{stroke:var(--ac)}.nd.L circle{fill:#22c55e44;stroke:#22c55e}.nd.R circle{fill:#4f6df544;stroke:#4f6df5}
+.nd.cur circle{fill:var(--ac);stroke:var(--ac)}.nd.tmp circle{fill:var(--tmp);stroke:var(--tmp)}.nd.tgt circle{fill:#9333ea;stroke:#9333ea}
+.nd.cur text,.nd.tmp text,.nd.tgt text{fill:#fff}.nd.flash circle{stroke:var(--ok);stroke-width:6}
+.nd.dead circle{fill:#ef444430;stroke:var(--bad);stroke-dasharray:4}.nd.dead text{fill:var(--bad)}
+line.e{stroke:var(--mu);stroke-width:2}line.e.p{stroke:var(--ac);stroke-width:3.5}
+.tl{stroke:var(--mu);stroke-width:1.5}.st{stroke:var(--mu);stroke-width:1.5;stroke-dasharray:3}
+.pt{text-anchor:middle;fill:#fff;font:700 10px system-ui}.nl{text-anchor:middle;fill:var(--mu);font:10px ui-monospace,monospace}
+.lkc{fill:none;stroke:var(--tmp);stroke-width:2;stroke-dasharray:4}.lkt{text-anchor:middle;fill:var(--tmp);font:600 14px system-ui}
+@media(max-width:820px){#app{grid-template-columns:1fr;grid-template-rows:auto 1fr;height:auto;min-height:100%}#sb{display:flex;overflow-x:auto;padding:8px;border:0}#sb h1{display:none}#sb button{white-space:nowrap;width:auto}main{height:auto}#lab{grid-template-columns:1fr}#viz{height:340px}#bar{position:sticky;bottom:0;background:var(--bg)}}
+</style></head><body>
+<div id="app">
+<nav id="sb"><h1>🌳 BST Deletion Lab</h1><div id="menu"></div></nav>
+<main>
+<header><div><h2 id="mt"></h2><p id="note"></p></div>
+<div class="tools"><select id="view"><option value="">Code + animation</option><option value="vc">Code only</option><option value="va">Animation only</option></select><label><input type="checkbox" id="dry"> Dry-run</label><button class="b" id="th">◐</button></div></header>
+<div id="ctl"></div>
+<section id="lab"><div id="viz"><div id="bf" class="mini"></div>
+<svg id="vz"><g id="eg"></g><g id="ng"></g><g id="tg"></g><g id="lk"></g></svg></div>
+<aside><div id="mn">main(): root = deleteNode(val, root);</div><div id="code"></div>
+<div id="ex"><h4></h4><p></p></div><div id="tr"></div></aside></section>
+<section id="pr" hidden></section>
+<footer id="bar"><button id="rs">⟲ Reset</button><button id="pv">◀ Previous</button><span id="sc"></span><div class="pg"><i id="pgi"></i></div><button id="nx">Next ▶</button></footer>
+</main></div>
+<script>
+const NS='http://www.w3.org/2000/svg',$=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/`([^`]+)`/g,'<code>$1</code>');
+const cl=n=>n&&{...n,l:cl(n.l),r:cl(n.r)};
+const T=a=>{let r=null;const ins=(n,v)=>!n?{id:v,v,l:null,r:null}:(v<n.v?(n.l=ins(n.l,v)):(n.r=ins(n.r,v)),n);a.forEach(v=>r=ins(r,v));return r};
+const TM=[50,30,70,20,40,60,90,55];
+const CODE=`Node* deleteNode(int val, Node* root){
+
+    if (root == nullptr){
+        return nullptr;
+    }
+
+    if (root->data > val){
+        root->left = deleteNode(val, root->left);
+    }
+    else if (root->data < val){
+        root->right = deleteNode(val, root->right);
+    }
+    else{
+
+        // Case 1: No children
+        if (root->left == nullptr && root->right == nullptr){
+            delete root;
+            return nullptr;
+        }
+
+        // Case 2: Only left child
+        else if (root->left != nullptr && root->right == nullptr){
+            Node* temp = root->left;
+            delete root;
+            return temp;
+        }
+
+        // Case 2: Only right child
+        else if (root->left == nullptr && root->right != nullptr){
+            Node* temp = root->right;
+            delete root;
+            return temp;
+        }
+
+        // Case 3: Two children
+        else{
+            Node* temp = root->left;
+
+            while (temp->right != nullptr){
+                temp = temp->right;
+            }
+
+            root->data = temp->data;
+
+            root->left = deleteNode(temp->data, root->left);
+        }
+    }
+
+    return root;
+}`.split('\n');
+
+/* ---------- layout + drawing ---------- */
+function lay(t){const ns=[],es=[];let i=0,m=0;
+ (function f(n,d){if(!n)return;f(n.l,d+1);ns.push({id:n.id,v:n.v,d:n.d,X:i++*54+40,Y:d*68+52,n});m=Math.max(m,d);f(n.r,d+1);if(n.l)es.push([n.id,n.l.id]);if(n.r)es.push([n.id,n.r.id])})(t,0);
+ return{ns,es,w:Math.max(i*54+26,240),h:m*68+125}}
+function svg(t){const L=lay(t),P={};L.ns.forEach(o=>P[o.id]=o);
+ return`<svg viewBox="0 0 ${L.w} ${L.h}">`+L.es.map(([a,b])=>`<line class="e" x1="${P[a].X}" y1="${P[a].Y}" x2="${P[b].X}" y2="${P[b].Y}"/>`).join('')+L.ns.map(o=>`<g transform="translate(${o.X},${o.Y})" class="nd ${o.d?'dead':''}"><circle r="19"/><text y="5">${o.v}</text></g>`).join('')+'</svg>'}
+
+/* ---------- simulator: runs YOUR algorithm and records a step per line ---------- */
+function sim(t0,val,mode,o={}){
+ const S=[],st=[],su=mode=='succ',F=su?'r':'l',W=su?'l':'r',nm=su?'successor':'predecessor',sd=su?'right':'left',wd=su?'left':'right';let top=cl(t0),lk=0;
+ const sn=(line,text,x={})=>{const f=[...st].reverse().find(f=>f.tmp),c=st.length?st[st.length-1].id:null;S.push({t:cl(top),line,text,st:st.map(f=>({...f})),cur:c,tmp:f&&f.tmp,fl:x.fl,ret:x.ret,leak:lk,main:x.main,h:x.h})};
+ const del=(v,n)=>{const f={s:`deleteNode(${v}, ${n?n.v:'nullptr'})`,id:n&&n.id};st.push(f);
+  if(!n){sn(2,'`root` is `nullptr`: we fell off the tree, so the value is not here. Nothing to delete.');sn(3,'`return nullptr;` goes back to the caller, which stores it in a pointer that was already nullptr.',{ret:'nullptr'});st.pop();return null}
+  sn(2,`\`root\` points to node ${n.v}, so it is not nullptr. Keep going.`);
+  if(n.v>v){sn(6,`${n.v} > ${v}: the target must be in the LEFT subtree.`);sn(7,'Recurse into the left child. Its answer will be stored in `root->left`.');const c=del(v,n.l);n.l=c;sn(7,`Back in the call for ${n.v}: \`root->left\` = ${c?'node '+c.v:'nullptr'}. The parent's pointer is now up to date.`)}
+  else if(n.v<v){sn(9,`${n.v} < ${v}: the target must be in the RIGHT subtree.`);sn(10,'Recurse into the right child. Its answer will be stored in `root->right`.');const c=del(v,n.r);n.r=c;sn(10,`Back in the call for ${n.v}: \`root->right\` = ${c?'node '+c.v:'nullptr'}. The parent's pointer is now up to date.`)}
+  else{
+   sn(12,`Found it! \`root->data\` == ${v}. Look at the children to choose the case.`);
+   if(!n.l&&!n.r){
+    sn(15,'Both children are `nullptr` → Case 1: a leaf. Nothing needs re-attaching.');
+    if(o.bug=='leak'){lk=n.v;sn(16,'BUG DEMO: `delete root;` was forgotten. The node gets unlinked but its memory is never freed → memory leak (amber circle, bottom-right).')}
+    else{n.d=1;sn(16,'`delete root;` frees the node memory (it turns red, then disappears).')}
+    if(o.bug=='noret'){sn(17,'BUG DEMO: returning `root` instead of `nullptr`. The parent keeps a DANGLING pointer to freed memory!',{ret:'node '+n.v});st.pop();return n}
+    sn(17,'`return nullptr;` tells the parent: "you have no child here any more".',{ret:'nullptr'});st.pop();return null}
+   if(!n.l||!n.r){const L=!!n.l,k=L?'l':'r',s=L?'left':'right',b=L?21:28,tm=n[k];
+    sn(b,`Only the ${s} child exists (${tm.v}) → Case 2. That child can take this node's place.`);
+    f.tmp=tm.id;sn(b+1,`\`temp = root->${s};\` remembers the child (${tm.v}) BEFORE we free this node. Otherwise we would lose the whole subtree.`);
+    n.d=1;sn(b+2,`\`delete root;\` frees node ${n.v}. Only \`temp\` still knows where ${tm.v} lives.`);
+    sn(b+3,`\`return temp;\` hands the child's address to the caller, which stores it in its own pointer: ${tm.v} takes ${n.v}'s place.`,{ret:'node '+tm.v});st.pop();return tm}
+   sn(35,`Two children → Case 3. Plan: copy the inorder ${nm} value into this node, then delete the ${nm} node.`);
+   let tm=n[F];f.tmp=tm.id;sn(36,`\`temp\` starts at the ${sd} child: ${tm.v}.`);
+   while(tm[W]){sn(38,`\`temp->${wd}\` is ${tm[W].v} (not nullptr) → keep moving ${wd}.`);tm=tm[W];f.tmp=tm.id;sn(39,`\`temp\` moves ${wd} to ${tm.v}.`)}
+   sn(38,`\`temp->${wd}\` is nullptr → stop. ${tm.v} is the inorder ${nm} (${su?'smallest in the right':'largest in the left'} subtree).`);
+   const old=n.v,tv=tm.v;n.v=tv;sn(42,`\`root->data = temp->data;\` ${old} becomes ${tv}. Only the VALUE is copied, no node moves. ${tv} now exists twice for a moment.`,{fl:n.id});
+   sn(44,`Delete the original ${tv} from the ${sd} subtree by recursion. The answer is stored in \`root->${sd}\`.`);
+   const c=del(tv,n[F]);n[F]=c;sn(44,`Back here: \`root->${sd}\` = ${c?'node '+c.v:'nullptr'}. The duplicate is gone.`)}
+  sn(48,`\`return root;\` — node ${n.v} hands its own address back to its caller.`,{ret:'node '+n.v});st.pop();return n};
+ sn(-1,`BEFORE: we call \`root = deleteNode(${val}, root);\` on this tree.`,{main:1});
+ top=del(val,top);
+ sn(-1,`AFTER: back in main(), \`root\` = ${top?'node '+top.v:'nullptr'}. ${top&&t0&&top.id!=t0.id?'The ROOT itself changed, so assigning the result back is essential.':'Final tree.'}`,{main:1,h:'Final tree'});
+ S.t0=t0;S.mode=mode;return S}
+
+/* ---------- animated renderer ---------- */
+const vz=$('#vz'),eg=$('#eg'),ng=$('#ng'),tg=$('#tg'),lkg=$('#lk'),NM=new Map();let ES=[],TG=[],VW=300,VH=240;
+function fit(st){let w=240,h=200;st.forEach(s=>{const L=lay(s.t);w=Math.max(w,L.w);h=Math.max(h,L.h)});VW=w;VH=h;vz.setAttribute('viewBox',`0 0 ${w} ${h}`)}
+function render(s){const L=lay(s.t),ox=(VW-L.w)/2,hl=s.hl||{},P=new Set((s.st||[]).map(f=>f.id)),seen=new Set();
+ L.ns.forEach(o=>{seen.add(o.id);let e=NM.get(o.id);
+  if(!e){const g=document.createElementNS(NS,'g');g.innerHTML='<circle r="19"></circle><text y="5"></text>';ng.appendChild(g);e={g,x:o.X+ox,y:o.Y,op:0};NM.set(o.id,e)}
+  e.tx=o.X+ox;e.ty=o.Y;e.to=1;
+  e.g.setAttribute('class','nd '+(o.d?'dead ':'')+(P.has(o.id)?'path ':'')+(s.cur==o.id?'cur ':'')+(s.tmp==o.id?'tmp ':'')+(s.fl==o.id?'flash ':'')+(hl[o.id]||''));
+  e.g.lastChild.textContent=o.v});
+ NM.forEach((e,id)=>{if(!seen.has(id))e.to=0});
+ ES=L.es.map(([a,b])=>[a,b,P.has(a)&&P.has(b)]);
+ tg.innerHTML='';TG=[];
+ const add=(id,h)=>{const g=document.createElementNS(NS,'g');g.innerHTML=h;tg.appendChild(g);TG.push({id,g})};
+ const pill=(id,t,y,c)=>add(id,`<line class="tl" y1="${y<0?-19:19}" y2="${y<0?y+16:y}"/><rect x="-21" y="${y}" width="42" height="16" rx="8" fill="${c}"/><text class="pt" y="${y+12}">${t}</text>`);
+ if(s.cur!=null)pill(s.cur,'root',-42,'#4f6df5');
+ if(s.tmp!=null)pill(s.tmp,'temp',26,'#f59e0b');
+ (s.stub||(s.cur!=null?[s.cur]:[])).forEach(id=>{const o=L.ns.find(o=>o.id==id);if(!o)return;
+  [[-1,o.n.l],[1,o.n.r]].forEach(([k,c])=>{if(!c)add(id,`<line class="st" x1="${k*9}" y1="15" x2="${k*34}" y2="40"/><text class="nl" x="${k*34}" y="52">nullptr</text>`)})});
+ lkg.innerHTML=s.leak?`<g transform="translate(${VW-44},${VH-52})"><circle class="lkc" r="19"/><text class="lkt" y="5">${s.leak}</text><text class="nl" y="36">leaked!</text></g>`:'';
+ const tn=L.ns.find(o=>o.id==s.tmp);s.tv=tn?tn.v:null}
+(function loop(){
+ NM.forEach((e,id)=>{e.x+=(e.tx-e.x)*.18;e.y+=(e.ty-e.y)*.18;e.op+=(e.to-e.op)*.2;e.g.setAttribute('transform',`translate(${e.x},${e.y})`);e.g.style.opacity=e.op;if(!e.to&&e.op<.03){e.g.remove();NM.delete(id)}});
+ eg.innerHTML=ES.map(([a,b,p])=>{const A=NM.get(a),B=NM.get(b);return A&&B?`<line class="e${p?' p':''}" x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" style="opacity:${Math.min(A.op,B.op)}"/>`:''}).join('');
+ TG.forEach(({id,g})=>{const e=NM.get(id);if(e){g.setAttribute('transform',`translate(${e.x},${e.y})`);g.style.opacity=e.op}});
+ requestAnimationFrame(loop)})();
+
+/* ---------- lessons ---------- */
+function m1(){const t=T(TM),rm=T(TM.filter(x=>x!=55)),dd=T(TM);(function f(n){if(n){if(n.id==55)n.d=1;f(n.l);f(n.r)}})(dd);
+ const LR={30:'L',20:'L',40:'L',70:'R',60:'R',90:'R',55:'R'};
+ return[
+ {t,cur:20,text:'Every node stores `data` plus two pointers: `left` and `right`. A pointer holds a child\'s address, or `nullptr` if there is no child. Leaf 20 has both pointers nullptr.'},
+ {t,hl:LR,text:'Left subtree of 50 (green) holds SMALLER values. Right subtree (blue) holds GREATER values. This is true at every node.'},
+ {t,hl:LR,text:'Deleting must keep that rule true everywhere. We cannot just rip a node out; we must reconnect its children correctly.'},
+ {t,hl:{50:'path',70:'path',60:'path'},stub:[],text:'1. SEARCHING: to delete 55 we compare as we walk: 55 > 50 → right, 55 < 70 → left, 55 < 60 → left. Nothing changes yet.'},
+ {t,hl:{55:'tgt'},text:'2. FINDING: `root->data == val`. This is the node to delete (purple).'},
+ {t:dd,text:'3. DELETING: `delete root;` frees the node\'s memory (red). The tree must now be repaired.'},
+ {t:rm,cur:60,text:'4. UPDATING THE PARENT: node 60 still held the old address. The recursive call returned `nullptr` and `root->left = ...` stored it. Now 60 has no left child.'},
+ {t:rm,text:'Summary: search → find → delete → RETURN a pointer so the parent can update itself. What we return depends on how many children the node had: 3 cases.',h:'Remember'}]}
+const WK=[[0,'Signature: `val` is the value to delete, `root` is the root of the (sub)tree we are working on. It RETURNS the new root of that subtree; the caller stores it.'],
+[2,'Base case: an empty subtree means the value is not here. It also stops the recursion when we fall off a leaf.'],
+[3,'Return nullptr: nothing changes. The caller stores nullptr into a pointer that was already nullptr.'],
+[6,'`root->data > val`: the target is smaller, so it can only be in the LEFT subtree. We search just one side.'],
+[7,'Recursive call on the left child. The returned pointer is assigned to `root->left`; this is how a deletion gets re-connected to the tree.'],
+[9,'Otherwise, `root->data < val`: the target is larger → go RIGHT.'],
+[10,'Same idea: `root->right` is updated with whatever comes back from the recursion.'],
+[12,'Not smaller, not larger → equal. We FOUND the node. Now the children decide the case.'],
+[15,'Case 1: both pointers are nullptr (a leaf). Nothing to reconnect.'],
+[16,'`delete root;` gives the memory back to the heap. Forget it and you leak memory.'],
+[17,'`return nullptr;` makes the parent clear its pointer. Otherwise it would dangle at freed memory.'],
+[21,'Case 2: only a left child. That child can take over the deleted node\'s position.'],
+[22,'`temp` saves the child\'s address BEFORE `delete`. Otherwise the subtree would be lost.'],
+[24,'`return temp;` The parent\'s pointer skips the deleted node and points at the child.'],
+[28,'Case 2 mirror: only a right child exists. Same plan with `root->right`.'],
+[31,'`return temp;` The right child replaces the deleted node in the parent.'],
+[35,'Case 3: two children. The parent can\'t adopt both, so we replace the VALUE instead.'],
+[36,'`temp` starts at the left child; the inorder predecessor (largest on the left) lives in that subtree.'],
+[38,'Loop: while a bigger value exists to the right, keep going.'],
+[39,'Move `temp` right. When the loop ends, temp holds the largest value in the left subtree.'],
+[42,'Copy the predecessor\'s value into this node. The shape stays; BST order still holds (it is ≥ everything on the left, < everything on the right).'],
+[44,'Delete the ORIGINAL predecessor from the left subtree by recursion. It has no right child, so it is Case 1 or 2.'],
+[48,'`return root;` After searching or Case 3 this node stays, so it returns its own address to its parent.']];
+const sel=(k,o)=>`<select data-k="${k}">${o.map(([v,l])=>`<option value="${v}"${O[k]==v?' selected':''}>${l}</option>`).join('')}</select>`;
+let O={bug:'',sc:'A',mode:'pred',tg:50,s7:20};
+const MS=[
+{n:'1 · What is BST deletion?',note:'Searching ≠ finding ≠ deleting ≠ updating the parent. Step through the four ideas.',g:m1},
+{n:'2 · Code, line by line',note:'Click a code line or press Next. One line at a time, no autoplay.',g:()=>WK.map(([line,text])=>({t:T(TM),line,text}))},
+{n:'3 · Case 1: leaf node',note:'A leaf has `root->left == nullptr` and `root->right == nullptr`. Delete 20.',c:()=>'Demo: '+sel('bug',[['','Correct code'],['leak','Bug: forget delete'],['noret','Bug: return root, not nullptr']]),g:()=>sim(T([50,30,70,20,40]),20,'pred',{bug:O.bug})},
+{n:'4 · Case 2: one child',note:'The only child takes the deleted node\'s place.',c:()=>sel('sc',[['A','A: only left child (delete 30)'],['B','B: only right child (delete 70)']]),g:()=>O.sc=='A'?sim(T([50,30,20]),30,'pred'):sim(T([50,70,90]),70,'pred')},
+{n:'5 · Case 3: two children',note:'Inorder predecessor = the LARGEST value in the left subtree. Delete 50.',g:()=>sim(T(TM),50,'pred')},
+{n:'6 · Predecessor vs successor',note:'Predecessor: root->left, then keep going RIGHT. Successor: root->right, then keep going LEFT. Both keep the BST valid.',c:()=>sel('mode',[['pred','Inorder predecessor'],['succ','Inorder successor']])+sel('tg',[[50,'delete 50'],[30,'delete 30'],[70,'delete 70']]),g:()=>sim(T(TM),+O.tg,O.mode)},
+{n:'7 · Recursion & pointers',tr:1,note:'Watch the call stack: each returned pointer is stored into the parent\'s `left`/`right`.',c:()=>sel('s7',[[20,'delete 20 (deep recursion)'],[50,'delete 50 (root pointer changes)']]),g:()=>sim(T([50,30,20]),+O.s7,'pred')},
+{n:'8 · Practice (10 problems)',pr:1,note:'Predict first, then check. Nothing is revealed early.'},
+{n:'Practice trace',note:'Step-by-step solution of the problem you chose.',g:()=>{const p=O.tr||PR[0];return sim(T(p[0]),p[1],p[2])}}];
+
+/* ---------- practice ---------- */
+const PR=[[TM,20,'pred'],[TM,60,'pred'],[[40,20,60,10,30,50,80,90],80,'pred'],[TM,50,'pred'],[[60,30,80,20,45,70,90,40,50,47],45,'succ'],[[60,30,80,20,45,70,90,40,50,47],60,'pred'],[TM,50,'succ'],[TM,65,'pred'],[[50,30,20,10],50,'pred'],[[10,15,12,20],10,'pred']];
+const CS=['Value not in tree','Case 1: leaf','Case 2: only left child','Case 2: only right child','Case 3: two children'];
+const io=n=>n?[...io(n.l),n.v,...io(n.r)]:[],pre=n=>n?[n.v,...pre(n.l),...pre(n.r)]:[],po=n=>n?[...po(n.l),...po(n.r),n.v]:[];
+const ser=n=>n?`(${ser(n.l)}${n.v}${ser(n.r)})`:'#',cut=(n,v)=>n&&(n.v==v?null:{...n,l:cut(n.l,v),r:cut(n.r,v)});
+const lastT=(t,v,m)=>{const s=sim(t,v,m);return s[s.length-1].t},mx=t=>{while(t.r)t=t.r;return t.v};
+let pi=0,SO,CI;
+function prac(){const[vals,val,mode]=PR[pi],t=T(vals),su=mode=='succ';let n=t;while(n&&n.v!=val)n=val<n.v?n.l:n.r;
+ const c=!n?0:!n.l&&!n.r?1:n.l&&!n.r?2:!n.l?3:4;let rv=null;
+ if(c==4){let q=su?n.r:n.l;while(su?q.l:q.r)q=su?q.l:q.r;rv=q.v}
+ const res=lastT(t,val,mode);SO={c,rv,res,mode,val};
+ let cs=[res,lastT(t,val,su?'pred':'succ'),cut(t,val),t,lastT(t,t.v,mode),lastT(t,mx(t),mode)],sn=new Set;
+ cs=cs.filter(x=>{const k=ser(x);return sn.has(k)?0:sn.add(k)}).slice(0,4);const L=cs.length;cs=cs.map((_,k)=>cs[(k+pi)%L]);CI=(L-pi%L)%L;
+ $('#pr').innerHTML=`<h3>Problem ${pi+1} / ${PR.length}</h3><div class="mini" style="max-width:340px">${svg(t)}</div>
+ <p>Delete <b>${val}</b> from this tree. If it has two children, use the inorder <b>${su?'successor':'predecessor'}</b>.</p>
+ <p><b>1.</b> Which case applies?</p>${CS.map((x,i)=>`<label><input type="radio" name="q1" value="${i}"> ${x}</label>`).join('')}<div class="fb" id="f1"></div>
+ <p><b>2.</b> If Case 3: what is the ${su?'successor':'predecessor'} value? (otherwise leave empty)</p><input type="number" id="q2"><div class="fb" id="f2"></div>
+ <p><b>3.</b> Which tree is the result?</p><div class="cands">${cs.map((x,i)=>`<label class="cd"><input type="radio" name="q3" value="${i}"> <b>${'ABCD'[i]}</b>${svg(x)}</label>`).join('')}</div><div class="fb" id="f3"></div>
+ <p><b>4.</b> Traversals of the resulting tree (numbers separated by spaces):</p>
+ <input type="text" id="t1" placeholder="Inorder"><input type="text" id="t2" placeholder="Preorder"><input type="text" id="t3" placeholder="Postorder"><div class="fb" id="f4"></div>
+ <p><button class="b" id="chk">Check answer</button> <button class="b" id="sol" style="background:#7c3aed">Watch step-by-step</button> <button class="b" id="pp" style="background:var(--mu)">◀ Problem</button> <button class="b" id="pn" style="background:var(--mu)">Problem ▶</button></p>`}
+function check(){const S=SO,su=S.mode=='succ',f=(id,ok,m)=>$(id).innerHTML=(ok?'✅ Correct. ':'❌ Not quite. ')+esc(m);
+ const q1=+(document.querySelector('[name=q1]:checked')||{}).value,q3=+(document.querySelector('[name=q3]:checked')||{}).value,v2=$('#q2').value;
+ f('#f1',q1==S.c,['The search ends at `nullptr`, `return nullptr` bubbles up, nothing changes.','Both children are nullptr: `delete root; return nullptr;`','Only left child: `temp = root->left; delete root; return temp;`','Only right child: `temp = root->right; delete root; return temp;`',`Two children: copy the ${su?'successor':'predecessor'} value into the node, then delete that original node.`][S.c]);
+ f('#f2',S.rv==null?v2==='':+v2==S.rv,S.rv==null?'Only Case 3 needs one: leave empty.':`It is ${S.rv}: ${su?'go right once, then left as far as possible':'go left once, then right as far as possible'}.`);
+ f('#f3',q3==CI,q3==CI?'The shape matches the algorithm.':`Tree ${'ABCD'[CI]} is right. Typical mistakes: using the other method, dropping a whole subtree, or not deleting the original ${S.rv==null?'node':S.rv}.`);
+ const p=id=>$(id).value.split(/[\s,]+/).filter(Boolean).map(Number),E=[io(S.res),pre(S.res),po(S.res)],g=[p('#t1'),p('#t2'),p('#t3')];
+ f('#f4',JSON.stringify(g)==JSON.stringify(E),`Inorder: ${E[0].join(' ')||'(empty)'} | Preorder: ${E[1].join(' ')||'(empty)'} | Postorder: ${E[2].join(' ')||'(empty)'}`)}
+$('#pr').onclick=e=>{const i=e.target.id;if(i=='chk')check();else if(i=='pp'){pi=(pi+PR.length-1)%PR.length;prac()}else if(i=='pn'){pi=(pi+1)%PR.length;prac()}else if(i=='sol'){O.tr=PR[pi];go(MS.length-1)}};
+
+/* ---------- app shell ---------- */
+let mi=0,steps=[],i=0,dry=0;
+function go(k){mi=k;load()}
+function load(){const m=MS[mi];$('#mt').textContent=m.n;$('#note').innerHTML=esc(m.note||'');$('#ctl').innerHTML=m.c?m.c():'';
+ document.body.classList.toggle('tron',!!(dry||m.tr));
+ [...$('#menu').children].forEach((b,k)=>b.classList.toggle('on',k==mi));
+ $('#lab').hidden=!!m.pr;$('#pr').hidden=!m.pr;$('#bar').hidden=!!m.pr;
+ if(m.pr){prac();return}
+ steps=m.g();i=0;fit(steps);
+ $('#code').innerHTML='';CODE.forEach((l,k)=>{let x=l;if(steps.mode=='succ'&&[36,38,39,44].includes(k))x=l.replace(/left|right/g,w=>w=='left'?'right':'left');const d=document.createElement('div');d.dataset.i=k;d.innerHTML='<span>'+k+'</span>';d.append(x);$('#code').appendChild(d)});
+ $('#bf').hidden=!steps.t0;if(steps.t0)$('#bf').innerHTML='Before'+svg(steps.t0);
+ show()}
+function show(){const s=steps[i],N=steps.length;render(s);
+ $('#sc').textContent=`Step ${i+1} / ${N}`;$('#pgi').style.width=(i+1)/N*100+'%';
+ document.querySelectorAll('#code div').forEach(d=>{const on=+d.dataset.i==s.line;d.classList.toggle('on',on);if(on){const c=$('#code');c.scrollTop=d.offsetTop-c.clientHeight/2}});
+ $('#mn').classList.toggle('on',!!s.main);
+ $('#ex h4').textContent=s.h||'';$('#ex p').innerHTML=esc(s.text);$('#ex').classList.toggle('bl',!!dry);
+ $('#tr').innerHTML=s.st?`<b>Call stack</b> (newest first)`+[...s.st].reverse().map((f,k)=>`<div class="${k?'':'top'}">${k?'  ':'▸ '}${esc(f.s)}</div>`).join('')+`<div>temp = ${s.tv==null?'—':'node '+s.tv}</div><div>returned = ${s.ret||'—'}</div>`:'<i>No recursion in this lesson step.</i>';
+ $('#pv').disabled=!i;$('#nx').disabled=i==N-1}
+$('#menu').innerHTML=MS.map((m,k)=>`<button>${m.n}</button>`).join('');
+$('#menu').onclick=e=>{const k=[...$('#menu').children].indexOf(e.target);if(k>=0)go(k)};
+$('#nx').onclick=()=>{if(i<steps.length-1){i++;show()}};$('#pv').onclick=()=>{if(i){i--;show()}};
+$('#rs').onclick=()=>{O={bug:'',sc:'A',mode:'pred',tg:50,s7:20,tr:O.tr};load()};
+$('#ctl').onchange=e=>{O[e.target.dataset.k]=e.target.value;load()};
+$('#view').onchange=e=>$('#lab').className=e.target.value;
+$('#dry').onchange=e=>{dry=e.target.checked;document.body.classList.toggle('tron',!!(dry||MS[mi].tr));if(!MS[mi].pr)show()};
+$('#ex').onclick=()=>$('#ex').classList.remove('bl');
+$('#code').onclick=e=>{const d=e.target.closest('div[data-i]');if(!d)return;const l=+d.dataset.i;let b=0,bd=1e9;steps.forEach((s,k)=>{const x=Math.abs(s.line-l);if(s.line>=0&&x<bd){bd=x;b=k}});i=b;show()};
+$('#th').onclick=()=>{const d=document.documentElement,dk=(d.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'))=='dark';d.dataset.theme=dk?'light':'dark'};
+addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key=='ArrowRight')$('#nx').click();if(e.key=='ArrowLeft')$('#pv').click()});
+load();
+</script></body></html>
