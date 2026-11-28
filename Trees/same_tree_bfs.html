@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Same Tree (LeetCode 100): BFS Visual Lab</title>
+<style>
+:root{--bg:#12161c;--panel:#1a2029;--panel2:#212935;--line:#2f3a4a;--tx:#e6ebf2;--mut:#93a1b5;--cur:#ff9f43;--que:#f5d547;--done:#4cc38a;--idle:#5b7bd5;--nul:#7a8699;--bad:#ff6b6b;--ac:#5ec2e6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 "Segoe UI",system-ui,sans-serif}
+header,main{max-width:1320px;margin:0 auto;padding:14px 20px}
+h1{font-size:1.6rem;margin:.2em 0}h2{font-size:1.25rem;margin:1.6em 0 .5em;border-bottom:1px solid var(--line);padding-bottom:6px}h3{font-size:1rem;margin:.2em 0 .4em}
+p{margin:.4em 0}.mut{color:var(--mut)}code{font-family:Consolas,"Courier New",monospace;background:#0d1117;padding:1px 5px;border-radius:4px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:5}
+button{background:var(--panel2);color:var(--tx);border:1px solid var(--line);border-radius:7px;padding:8px 14px;font-size:.95rem;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--ac)}button:disabled{opacity:.4;cursor:not-allowed}
+button.pri{background:var(--ac);color:#08202b;border-color:var(--ac);font-weight:600}
+button.tab.on{border-color:var(--cur);color:var(--cur)}
+button:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+select{background:var(--panel2);color:var(--tx);border:1px solid var(--line);border-radius:7px;padding:7px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px}
+@media(max-width:900px){.two{grid-template-columns:1fr}}
+svg{width:100%;height:auto;display:block}
+.edge{stroke:var(--line);stroke-width:3;transition:stroke .2s}.edge.on{stroke:var(--que);stroke-width:5}
+.nd circle{fill:var(--idle);stroke:#0d1117;stroke-width:3;transition:fill .25s}
+.nd text{fill:#fff;font-weight:700;font-size:20px;text-anchor:middle;dominant-baseline:central}
+.nd.queued circle{fill:var(--que)}.nd.queued text{fill:#222}
+.nd.cur circle{fill:var(--cur);stroke:#fff}.nd.cur text{fill:#222}
+.nd.done circle{fill:var(--done)}.nd.done text{fill:#06241a}
+.nd.bad circle{fill:var(--bad);stroke:#fff}.nd.bad text{fill:#fff}
+.nl rect{fill:none;stroke:var(--nul);stroke-width:2;stroke-dasharray:4 3;transition:stroke .2s}
+.nl text{fill:var(--nul);font-size:12px;text-anchor:middle;dominant-baseline:central}
+.nl.queued rect{stroke:var(--que);stroke-width:3}.nl.queued text{fill:var(--que)}
+.nl.cur rect{stroke:var(--cur);stroke-width:4;fill:#3a2c14}.nl.cur text{fill:var(--cur)}
+.nl.bad rect{stroke:var(--bad);stroke-width:4;fill:#3a1a1a}.nl.bad text{fill:var(--bad)}
+.nl.done rect{stroke:var(--done)}
+.tag{font-size:13px;font-weight:700;fill:var(--cur);text-anchor:middle}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.85rem;color:var(--mut);margin-top:8px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.qlab{font-weight:700;margin:6px 0 2px}
+.qrow{display:flex;gap:6px;align-items:flex-end;min-height:62px;flex-wrap:wrap;padding-top:18px}
+.qb{min-width:46px;height:42px;border:2px solid var(--que);border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:700;position:relative;color:var(--que);padding:0 6px;transition:background .2s}
+.qb.nul{border-style:dashed;border-color:var(--nul);color:var(--nul);font-weight:500;font-size:.85rem}
+.qb.hi{background:#3a2c14;border-color:var(--cur);color:var(--cur)}.qb.new{background:#16301f;border-color:var(--done);color:var(--done)}
+.qb small{position:absolute;top:-18px;font-size:11px;color:var(--mut);font-weight:600}
+.empty{color:var(--mut);font-style:italic}
+.code{background:#0d1117;border:1px solid var(--line);border-radius:8px;padding:8px 0;overflow-x:auto;font:.88rem/1.5 Consolas,"Courier New",monospace}
+.ln{display:flex;padding:0 12px;white-space:pre;border-left:4px solid transparent;min-height:1.5em}
+.ln i{color:#566174;width:30px;font-style:normal;user-select:none}.ln.hl{background:#3a2c14;border-left-color:var(--cur)}
+.msg{border-left:4px solid var(--cur);padding-left:12px;margin:8px 0}.why{border-left:4px solid var(--ac);padding-left:12px;margin:8px 0;color:#c9d6e6}
+.vars{width:100%;border-collapse:collapse;font:.88rem Consolas,monospace}.vars td{padding:3px 8px;border-bottom:1px solid var(--line)}.vars td:first-child{color:var(--mut);width:46%}
+.res{display:inline-block;padding:2px 12px;border-radius:6px;font-weight:700}.res.t{background:var(--done);color:#06241a}.res.f{background:var(--bad);color:#fff}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px}
+.qa{margin:12px 0}.qa .ans,.qa .hint{display:none;margin-top:8px;padding:8px 12px;border-radius:6px}
+.qa .hint{background:#2a2f1a}.qa .ans{background:#16301f}.qa .show{display:block}
+ul{margin:.3em 0;padding-left:1.2em}li{margin:.3em 0}.step{font-weight:600;color:var(--mut)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+<h1>LeetCode 100, Same Tree: BFS with two queues</h1>
+<p class="mut">This page runs your exact C++ code, one line per click. Nothing plays until you press Play. Arrow keys also work.</p>
+</header>
+<main>
+<div class="controls">
+<button id="prev">Previous Step</button><button id="next" class="pri">Next Step</button>
+<button id="play">Play</button><button id="pause" disabled>Pause</button><button id="reset">Reset</button>
+<select id="spd" aria-label="Speed"><option value="1800">Slow</option><option value="1100" selected>Normal</option><option value="500">Fast</option></select>
+<span class="step" id="cnt"></span>
+</div>
+<div class="controls" style="position:static;padding-top:0">
+<button class="tab" data-ex="main">Main: identical trees</button>
+<button class="tab" data-ex="A">Example A: different values</button>
+<button class="tab" data-ex="B">Example B: different structure</button>
+</div>
+<p class="mut" id="exdesc"></p>
+
+<div class="two">
+<div class="panel"><h3>Tree P</h3><svg id="svgP" role="img" aria-label="Tree P"></svg></div>
+<div class="panel"><h3>Tree Q</h3><svg id="svgQ" role="img" aria-label="Tree Q"></svg></div>
+</div>
+<div class="legend">
+<span><i class="sw" style="background:var(--idle)"></i>Not yet in queue</span>
+<span><i class="sw" style="background:var(--que)"></i>Waiting in queue</span>
+<span><i class="sw" style="background:var(--cur)"></i>pfront / qfront (current)</span>
+<span><i class="sw" style="background:var(--done)"></i>Matched</span>
+<span><i class="sw" style="background:var(--bad)"></i>Mismatch</span>
+<span><i class="sw" style="border:2px dashed var(--nul)"></i>nullptr</span>
+<span>Yellow edge = child being pushed</span>
+</div>
+
+<div class="two">
+<div>
+<div class="panel">
+<div class="qlab">Q1 <span class="mut">(from tree P. front is the left end, rear is the right end)</span></div><div class="qrow" id="q1"></div>
+<div class="qlab">Q2 <span class="mut">(from tree Q)</span></div><div class="qrow" id="q2"></div>
+</div>
+<div class="panel" style="margin-top:14px"><table class="vars" id="vars"></table></div>
+</div>
+<div>
+<div class="code" id="code"></div>
+<div class="panel" style="margin-top:14px">
+<div class="msg"><b>What happens:</b> <span id="what"></span></div>
+<div class="why"><b>Why:</b> <span id="why"></span></div>
+</div>
+</div>
+</div>
+
+<h2>Three key "why" answers</h2>
+<div class="cards">
+<div class="panel"><h3>Why <code>continue</code> when both are nullptr?</h3><p>Two nullptrs mean both trees have "nothing" at the same position. That is a match, but a null has no children, so lines like <code>pfront-&gt;left</code> must not run (they would crash). <code>continue</code> skips the rest of this round and goes back to the while check. <code>return true</code> here would be wrong: other items may still be waiting in the queues and could still differ.</p></div>
+<div class="panel"><h3>Why push nullptr instead of skipping?</h3><p>The queues must stay aligned: position k in Q1 is compared with position k in Q2. A nullptr is a placeholder that records "this child is missing". If you skipped missing children, P with only a left child and Q with only a right child would look the same. Try Example B to see the mismatch appear.</p></div>
+<div class="panel"><h3>Why <code>pfront-&gt;left</code> and not <code>p-&gt;left</code>?</h3><p><code>p</code> never changes. It is always the root. <code>p-&gt;left</code> would push the root's left child again and again. <code>pfront</code> is the node popped right now, so <code>pfront-&gt;left</code> is the child of the node we are standing on.</p></div>
+</div>
+
+<h2>The final return: <code>return Q1.empty() &amp;&amp; Q2.empty();</code></h2>
+<div class="panel">
+<p>The loop only stops when at least one queue is empty. We return true only if <b>both</b> are empty, because that proves every position in P was paired with a matching position in Q and nothing is left over.</p>
+<p>Honest detail: in your code each round pops one item from each queue and pushes the same number into each, so the queues normally empty together. The final check is a safety net: if one queue ever had leftover items, the trees could not be identical and the answer would be false.</p>
+<p>Live check for the current step: <code>Q1.empty()</code> = <b id="e1">-</b>, <code>Q2.empty()</code> = <b id="e2">-</b>, so the result would be <b id="e3">-</b>.</p>
+</div>
+
+<h2>Complexity</h2>
+<div class="cards">
+<div class="panel"><h3>Time: O(n)</h3><p>n is the number of real nodes in the smaller-or-equal tree pair. Every node, and every missing child (null), is pushed once and popped once. Each round does constant work.</p>
+<p>Main example: <b id="cx1"></b></p></div>
+<div class="panel"><h3>Space: O(n) worst case</h3><p>The queues hold at most one level of entries (nodes plus nulls). In a wide tree that level has about n/2 nodes, so the queues grow to O(n).</p>
+<p>Main example: <b id="cx2"></b></p></div>
+</div>
+
+<h2>Practice</h2>
+<div id="pr"></div>
+</main>
+
+<script>
+const CODE=`class Solution {
+public:
+    bool isSameTree(TreeNode* p, TreeNode* q) {
+        queue<TreeNode*> Q1;
+        queue<TreeNode*> Q2;
+
+        Q1.push(p);
+        Q2.push(q);
+
+        while (!Q1.empty() && !Q2.empty()) {
+            TreeNode* pfront = Q1.front();
+            Q1.pop();
+
+            TreeNode* qfront = Q2.front();
+            Q2.pop();
+
+            if (pfront == nullptr && qfront == nullptr) {
+                continue;
+            }
+
+            if (pfront == nullptr || qfront == nullptr) {
+                return false;
+            }
+
+            if (pfront->val != qfront->val) {
+                return false;
+            }
+
+            Q1.push(pfront->left);
+            Q1.push(pfront->right);
+
+            Q2.push(qfront->left);
+            Q2.push(qfront->right);
+        }
+
+        return Q1.empty() && Q2.empty();
+    }
+};`.split('\n');
+const $=id=>document.getElementById(id);
+const mk=(pre,s)=>{const n={};let c=0;const f=s=>{if(!s)return null;const id=pre+(++c);n[id]={v:s.v,l:null,r:null};n[id].l=f(s.l);n[id].r=f(s.r);return id};return{root:f(s),n}};
+const EX={
+main:{d:"P and Q are identical (1, 2, 3, 4). Expect true.",P:{v:1,l:{v:2,l:{v:4}},r:{v:3}},Q:{v:1,l:{v:2,l:{v:4}},r:{v:3}}},
+A:{d:"Same shape, but Q has 9 where P has 3. Expect false at the value comparison.",P:{v:1,l:{v:2},r:{v:3}},Q:{v:1,l:{v:2},r:{v:9}}},
+B:{d:"P has 2 as the left child. Q has 2 as the right child. Same values, different structure. Expect false.",P:{v:1,l:{v:2}},Q:{v:1,r:{v:2}}}};
+const isN=e=>String(e).startsWith('n:');
+const ent=(t,id,s)=>t.n[id][s]||('n:'+id+':'+s);
+function sim(P,Q){
+ const S=[];let Q1=[],Q2=[],pf,qf,popP=false,popQ=false,dP=new Set(),dQ=new Set(),bad=false,res=null,fP=null,fQ=null,nP=false,nQ=false,hP=false,hQ=false;
+ const dv=(t,e)=>e===undefined?'(unset)':isN(e)?'nullptr':t.n[e].v;
+ const snap=(line,what,why)=>S.push({line,what,why,Q1:[...Q1],Q2:[...Q2],pf,qf,popP,popQ,dP:new Set(dP),dQ:new Set(dQ),bad,res,fP,fQ,nP,nQ,hP,hQ});
+ snap(-1,"Two trees, P and Q. We will compare them position by position using two queues.","BFS visits nodes level by level. Using one queue per tree lets us compare the same position in both trees at the same moment.");
+ snap(2,"isSameTree is called with p and q, the roots of the two trees.","p and q are our only entry points. They never change during the function.");
+ snap(3,"Create an empty queue Q1 that will hold TreeNode pointers from tree P.","Q1 stores nodes of P that are waiting to be examined.");
+ snap(4,"Create an empty queue Q2 for tree Q.","Q2 does the same for Q. Both queues must move in lockstep.");
+ Q1.push(P.root);snap(6,"Push p (root "+P.n[P.root].v+") into Q1. Q1 = ["+P.n[P.root].v+"].","The first pair we want to compare is the two roots.");
+ Q2.push(Q.root);snap(7,"Push q (root "+Q.n[Q.root].v+") into Q2. Q2 = ["+Q.n[Q.root].v+"].","Now position 1 of both queues holds the two roots.");
+ const emp=()=>Q1.length==0||Q2.length==0;
+ while(Q1.length&&Q2.length){
+  pf=qf=undefined;popP=popQ=false;fP=fQ=null;nP=nQ=false;
+  snap(9,"Check !Q1.empty() && !Q2.empty(). Q1 has "+Q1.length+" item(s), Q2 has "+Q2.length+". Both are non-empty, so the condition is true.","We need an item in BOTH queues to compare a pair. If either queue were empty there would be nothing to compare.");
+  pf=Q1[0];hP=true;snap(10,"pfront = Q1.front(). The oldest item in Q1 is "+(isN(pf)?"nullptr (a missing child)":"node "+dv(P,pf))+". pfront now points to it.","front() only looks at the item. It is still inside Q1.");hP=false;
+  Q1.shift();popP=true;snap(11,"Q1.pop() removes that item. Q1 now has "+Q1.length+" item(s). pfront still holds the removed pointer.","pop() throws away the queue slot. We kept the pointer in pfront so we can still use it.");
+  qf=Q2[0];hQ=true;snap(13,"qfront = Q2.front(). The oldest item in Q2 is "+(isN(qf)?"nullptr (a missing child)":"node "+dv(Q,qf))+".","Same operation on the second queue. pfront and qfront are the pair for the same position.");hQ=false;
+  Q2.shift();popQ=true;snap(14,"Q2.pop() removes it. Q2 now has "+Q2.length+" item(s).","Both queues have shrunk by one, so they stay aligned.");
+  const pn=isN(pf),qn=isN(qf);
+  snap(16,pn&&qn?"Both pfront and qfront are nullptr, so the condition is true.":"The condition is false: at least one pointer is not nullptr.",pn&&qn?"Both trees have 'nothing' at this position. That is a match.":"If both were null this position would match. They are not, so we keep checking.");
+  if(pn&&qn){snap(17,"continue: skip the rest of this round and return to the while check. Nothing is pushed.","A null has no children (pfront->left would crash). We use continue, not return true, because other pairs are still waiting in the queues.");
+   continue}
+  snap(20,pn||qn?"Exactly one pointer is nullptr (pfront = "+dv(P,pf)+", qfront = "+dv(Q,qf)+"). The condition is true.":"Neither pointer is null, so the condition is false.",pn||qn?"One tree has a node here and the other has nothing. The structures differ.":"Both are real nodes, so we can safely read ->val next.");
+  if(pn||qn){bad=true;snap(21,"return false. The trees have different structure.","A node vs nullptr is a structural mismatch. The function stops immediately.");res=false;snap(21,"Result: false.","Final answer: false.");return S}
+  const a=P.n[pf].v,b=Q.n[qf].v;
+  snap(24,"Compare values: pfront->val ("+a+") != qfront->val ("+b+") is "+(a!=b)+".",a!=b?"The values differ, so the trees cannot be the same.":"Values match, so this pair is fine. We must now check their children.");
+  if(a!=b){bad=true;snap(25,"return false. "+a+" and "+b+" are different.","One mismatch is enough to prove the trees are different.");res=false;snap(25,"Result: false.","Final answer: false.");return S}
+  dP.add(pf);dQ.add(qf);
+  const go=(line,tree,s,dest,who)=>{const e=ent(tree,who,s);dest.push(e);const z=isN(e);
+   const w=(dest===Q1?"Q1":"Q2")+".push("+(dest===Q1?"pfront":"qfront")+"->"+(s=='l'?"left":"right")+"). That child is "+(z?"nullptr":"node "+tree.n[e].v)+", so push "+(z?"nullptr":tree.n[e].v)+" to the rear.";
+   const y=z?"We push nullptr on purpose. It is a placeholder, so when it is popped it is compared with the other tree's entry at the same position. Skipping it would hide structure differences.":"We cannot visit the child yet. We store it at the rear so it is compared after everything on the current level.";
+   if(dest===Q1){fP=e;nP=true}else{fQ=e;nQ=true}snap(line,w,line==28?y+" Note: pfront->left, not p->left. p is always the root.":y);nP=nQ=false;fP=fQ=null};
+  go(28,P,'l',Q1,pf);go(29,P,'r',Q1,pf);go(31,Q,'l',Q2,qf);go(32,Q,'r',Q2,qf);
+ }
+ pf=qf=undefined;snap(9,"Check !Q1.empty() && !Q2.empty(). The queues are empty, so the condition is false. Exit the loop.","Every pair has been compared and nothing is left.");
+ res=true;snap(35,"Q1.empty() && Q2.empty() is true && true, so return true.","Both queues are empty: every position matched. The trees are identical.");
+ return S}
+// ---------- UI ----------
+$('code').innerHTML=CODE.map((t,i)=>'<div class="ln" id="L'+i+'"><i>'+(i+1)+'</i>'+(t.replace(/&/g,'&amp;').replace(/</g,'&lt;')||' ')+'</div>').join('');
+let steps=[],k=0,timer=null,cur='main',M={};
+function layout(t){const pos={},edges=[];let i=0,md=0;const f=(id,d)=>{if(!id)return;f(t.n[id].l,d+1);pos[id]=[60+i*110,45+d*90];i++;md=Math.max(md,d);f(t.n[id].r,d+1)};f(t.root,0);
+ for(const id in t.n)for(const s of['l','r']){const e=ent(t,id,s);if(!t.n[id][s])pos[e]=[pos[id][0]+(s=='l'?-38:38),pos[id][1]+80];edges.push([id,e])}
+ return{pos,edges,w:i*110+20,h:(md+1)*90+75}}
+function mount(el,t,L,W,H){let s='';const R={n:{},e:{}};
+ L.edges.forEach(([a,b])=>{s+='<line class="edge" id="'+el.id+'E'+b+'" x1="'+L.pos[a][0]+'" y1="'+L.pos[a][1]+'" x2="'+L.pos[b][0]+'" y2="'+L.pos[b][1]+'"/>'});
+ for(const e in L.pos){const[x,y]=L.pos[e];s+=isN(e)?'<g class="nl" id="'+el.id+e+'"><rect x="'+(x-20)+'" y="'+(y-13)+'" width="40" height="26" rx="4"/><text x="'+x+'" y="'+y+'">null</text></g>':'<g class="nd" id="'+el.id+e+'"><circle cx="'+x+'" cy="'+y+'" r="26"/><text x="'+x+'" y="'+y+'">'+t.n[e].v+'</text></g>'}
+ s+='<text class="tag" id="'+el.id+'tag" style="display:none"></text>';
+ el.setAttribute('viewBox','0 0 '+W+' '+H);el.innerHTML=s}
+function load(x){pause();cur=x;const E=EX[x];const P=mk('p',E.P),Q=mk('q',E.Q);M={P,Q,LP:layout(P),LQ:layout(Q)};
+ const W=Math.max(M.LP.w,M.LQ.w),H=Math.max(M.LP.h,M.LQ.h);mount($('svgP'),P,M.LP,W,H);mount($('svgQ'),Q,M.LQ,W,H);
+ steps=sim(P,Q);k=0;$('exdesc').textContent=E.d;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.ex==x));show()}
+const nm=(t,e)=>e===undefined?'-':isN(e)?'nullptr':t.n[e].v;
+function paint(svg,t,L,c,Qs,done,s,fo,lab){
+ for(const e in L.pos){const g=document.getElementById(svg.id+e);const q=Qs.includes(e);
+  let cl=isN(e)?'nl':'nd';
+  if(c===e)cl+=s.bad?' bad':' cur';else if(done.has(e))cl+=' done';else if(q)cl+=' queued';
+  g.setAttribute('class',cl)}
+ L.edges.forEach(([a,b])=>document.getElementById(svg.id+'E'+b).setAttribute('class','edge'+(fo===b?' on':'')));
+ const tg=document.getElementById(svg.id+'tag');
+ if(c!==undefined){const[x,y]=L.pos[c];tg.style.display='';tg.setAttribute('x',x);tg.setAttribute('y',isN(c)?y-22:y-34);tg.textContent=lab}else tg.style.display='none'}
+function qhtml(t,Qs,hi,nw){return Qs.length?Qs.map((e,i)=>'<div class="qb'+(isN(e)?' nul':'')+(i==0&&hi?' hi':'')+(i==Qs.length-1&&nw?' new':'')+'">'+(i==0?'<small>front</small>':'')+(i==Qs.length-1&&i>0?'<small>rear</small>':'')+(i==0&&Qs.length==1?'<small>front/rear</small>':'')+(isN(e)?'null':t.n[e].v)+'</div>').join(''):'<span class="empty">empty</span>'}
+function show(){const s=steps[k],{P,Q}=M;
+ paint($('svgP'),P,M.LP,s.pf,s.Q1,s.dP,s,s.fP,'pfront');paint($('svgQ'),Q,M.LQ,s.qf,s.Q2,s.dQ,s,s.fQ,'qfront');
+ $('q1').innerHTML=qhtml(P,s.Q1,s.hP,s.nP);$('q2').innerHTML=qhtml(Q,s.Q2,s.hQ,s.nQ);
+ document.querySelectorAll('.ln').forEach(e=>e.classList.remove('hl'));if(s.line>=0)$('L'+s.line).classList.add('hl');
+ $('what').textContent=s.what;$('why').textContent=s.why;
+ const f=(t,Qs)=>Qs.length?nm(t,Qs[0]):'-';
+ $('vars').innerHTML=[['pfront',s.pf===undefined?'(unset)':nm(P,s.pf)],['qfront',s.qf===undefined?'(unset)':nm(Q,s.qf)],['Q1.front()',f(P,s.Q1)],['Q2.front()',f(Q,s.Q2)],['Q1.size()',s.Q1.length],['Q2.size()',s.Q2.length],['removed this round',(s.popP?'Q1 gave '+nm(P,s.pf):'-')+' | '+(s.popQ?'Q2 gave '+nm(Q,s.qf):'-')],['return value',s.res===null?'(not returned yet)':'<span class="res '+(s.res?'t">true':'f">false')+'</span>']].map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('');
+ $('e1').textContent=s.Q1.length==0;$('e2').textContent=s.Q2.length==0;$('e3').textContent=(s.Q1.length==0&&s.Q2.length==0);
+ $('cnt').textContent='Step '+k+' of '+(steps.length-1);$('prev').disabled=k==0;$('next').disabled=k==steps.length-1;
+ if(k==steps.length-1)pause()}
+function pause(){clearInterval(timer);timer=null;$('play').disabled=k==steps.length-1;$('pause').disabled=true}
+function play(){if(timer||k==steps.length-1)return;$('play').disabled=true;$('pause').disabled=false;timer=setInterval(()=>{if(k<steps.length-1){k++;show()}},+$('spd').value)}
+$('next').onclick=()=>{pause();if(k<steps.length-1)k++;show()};$('prev').onclick=()=>{pause();if(k>0)k--;show()};
+$('reset').onclick=()=>{pause();k=0;show()};$('play').onclick=play;$('pause').onclick=()=>{pause();show()};
+$('spd').onchange=()=>{if(timer){clearInterval(timer);timer=null;play()}};
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>load(b.dataset.ex));
+document.addEventListener('keydown',e=>{if(e.target.tagName=='SELECT')return;if(e.key=='ArrowRight')$('next').click();if(e.key=='ArrowLeft')$('prev').click()});
+load('main');
+// complexity numbers from the real simulation
+(function(){const P=mk('p',EX.main.P),Q=mk('q',EX.main.Q),S=sim(P,Q),n=Object.keys(P.n).length;
+ let pops=0,mx=0;S.forEach(s=>{mx=Math.max(mx,s.Q1.length)});S.forEach(s=>{if(s.line==11)pops++});
+ $('cx1').textContent='n = '+n+' real nodes, '+pops+' pairs popped (= 2n + 1). Work grows in a straight line with n.';
+ $('cx2').textContent='peak Q1 length = '+mx+' entries (nodes and nulls together).'})();
+const PR=[
+{q:"Q1. What happens when both pfront and qfront are nullptr?",h:"Look at the first if. What does it do, and what does it deliberately NOT do?",a:"The condition is true, so continue runs. The pair counts as a match, nothing is pushed (a null has no children), and control jumps back to the while check."},
+{q:"Q2. Why do we push nullptr into the queues?",h:"Run Example B and watch the queues after the root is processed.",a:"nullptr placeholders keep positions aligned between Q1 and Q2. In Example B, Q1 = [2, null] but Q2 = [null, 2]. Popping 2 against null reveals the structural mismatch. Without nulls, both queues would just contain [2] and the difference would be invisible."},
+{q:"Q3. Why is continue better than return true when both are nullptr?",h:"Does a pair of nulls tell you anything about the rest of the queue?",a:"Two nulls only prove that ONE position matches. Other pairs may still be waiting and could differ. return true would stop early and could give a wrong answer. continue says: this pair is fine, go check the next pair."}];
+$('pr').innerHTML=PR.map(x=>'<div class="panel qa"><p>'+x.q+'</p><button data-t="h">Show hint</button> <button data-t="a">Show answer</button><div class="hint">'+x.h+'</div><div class="ans">'+x.a+'</div></div>').join('');
+document.querySelectorAll('.qa button').forEach(b=>b.onclick=()=>b.parentNode.querySelector(b.dataset.t=='h'?'.hint':'.ans').classList.toggle('show'));
+</script>
+</body>
+</html>
