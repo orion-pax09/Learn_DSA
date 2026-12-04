@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BST Height: a recursion walkthrough</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0f121a;--pn:#171c27;--ln:#2a3245;--tx:#d9deea;--mu:#8b95ad;--am:#f2b84b;--ok:#3dd6b0;--rs:#ff6b81;--vi:#8fa2ff;--mono:"JetBrains Mono",ui-monospace,Consolas,monospace;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 "IBM Plex Sans",system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:#0b0e14;z-index:10}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:#0b0e14;border-bottom:1px solid var(--ln)}
+nav{display:flex;gap:4px;overflow-x:auto;padding:8px 16px}
+nav button{background:none;border:0;color:var(--mu);font:600 14px inherit;font-family:inherit;padding:8px 12px;border-radius:6px;cursor:pointer;white-space:nowrap}
+nav button.on{background:var(--pn);color:var(--am)}
+#pg{height:3px;background:var(--ln)}#pg i{display:block;height:100%;background:var(--ok);transition:width .3s}
+main{max-width:1180px;margin:0 auto;padding:24px 16px 48px}
+section{display:none}section.on{display:block}
+h1{font-size:30px;margin:0 0 4px}h2{font-size:24px;margin:0 0 8px}h3{font-size:18px;margin:28px 0 8px;color:var(--vi)}
+p{max-width:75ch;margin:8px 0}.mu{color:var(--mu)}
+code,.m{font-family:var(--mono);font-size:.9em;color:var(--am)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+@media(max-width:860px){.g2{grid-template-columns:1fr}}
+.card{background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:16px}
+.b{background:#222a3b;color:var(--tx);border:1px solid #38425c;border-radius:6px;padding:7px 14px;font:600 14px inherit;font-family:inherit;cursor:pointer}
+.b:hover:not(:disabled){border-color:var(--am)}.b:disabled{opacity:.35;cursor:default}.b.on{border-color:var(--am);color:var(--am)}
+:focus-visible{outline:2px solid var(--am);outline-offset:2px}
+.stp{display:flex;gap:12px;align-items:center;margin:10px 0}.ct{color:var(--mu);font-family:var(--mono);font-size:13px}
+.box{overflow-x:auto;padding:6px 0}
+input{background:#0b0e14;color:var(--tx);border:1px solid var(--ln);border-radius:6px;padding:7px 10px;font:14px var(--mono);width:90px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.code{background:#0b0e14;border:1px solid var(--ln);border-radius:8px;font:13px/1.8 var(--mono);padding:8px 0;overflow-x:auto}
+.cl{display:flex;padding:0 12px;white-space:pre;cursor:default}.cl b{color:#4b5672;width:28px;font-weight:400;flex:none}.cl.on{background:#f2b84b1f;box-shadow:inset 3px 0 var(--am)}
+i.k{color:#c792ea;font-style:normal}i.f{color:#82aaff;font-style:normal}i.n{color:#f78c6c;font-style:normal}i.c{color:#5c6a8a;font-style:normal}
+svg .e{stroke:var(--ln);stroke-width:2}svg .e.p{stroke:var(--ok);stroke-width:3}
+svg .n{fill:var(--pn);stroke:#4b5672;stroke-width:2;transition:fill .25s}svg .n.p{stroke:var(--ok)}svg .n.cur{fill:var(--am);stroke:var(--am)}
+svg .nl{stroke:var(--rs);fill:#2a1a22}svg .nl.cur{fill:var(--am)}
+svg .t{fill:var(--tx);font:600 13px var(--mono);text-anchor:middle;dominant-baseline:central}svg .t.cur{fill:#111}svg .t.sm{font-size:11px;fill:var(--rs)}
+svg .lb{fill:var(--vi);font:600 11px var(--mono)}
+.stk{display:flex;flex-direction:column;gap:6px}
+.fc{border:1px solid #38425c;background:#1c2332;border-radius:8px;padding:8px 12px;font:13px var(--mono);display:grid;grid-template-columns:1fr 1fr;gap:2px 12px}
+.fc b{grid-column:1/3;color:var(--vi)}.fc.top{border-color:var(--am);box-shadow:0 0 0 1px var(--am)}.fc.nu b{color:var(--rs)}
+.base{text-align:center;color:var(--mu);font-size:12px}
+.bd{display:inline-block;border-radius:5px;padding:1px 9px;font:600 13px var(--mono);background:#222a3b;margin-right:6px}
+.bd.L,.bd.R{color:var(--am)}.bd.U{color:var(--ok)}.bd.base{color:var(--rs)}
+.msg{min-height:92px;border-left:3px solid var(--am)}
+.ok{color:var(--ok)}.bad{color:var(--rs)}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:700px){.cmp{grid-template-columns:1fr}}
+select{background:#0b0e14;color:var(--tx);border:1px solid var(--ln);border-radius:6px;padding:6px;font:14px var(--mono)}
+.foot{display:flex;justify-content:space-between;margin-top:32px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header><nav id="nav"></nav><div id="pg"><i></i></div></header>
+<main>
+<section id="s0"></section><section id="s1"></section><section id="s2"></section><section id="s3"></section><section id="s4"></section><section id="s5"></section>
+<div class="foot"><button class="b" id="pv">◀ Previous section</button><button class="b" id="nx">Next section ▶</button></div>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const N=(v,l=null,r=null)=>({v,l,r});
+const ins=(n,v)=>{if(!n)return N(v);if(v<n.v)n.l=ins(n.l,v);else if(v>n.v)n.r=ins(n.r,v);return n};
+const del=(n,v)=>{if(!n)return null;if(v<n.v)n.l=del(n.l,v);else if(v>n.v)n.r=del(n.r,v);else{if(!n.l)return n.r;if(!n.r)return n.l;let s=n.r;while(s.l)s=s.l;n.v=s.v;n.r=del(n.r,s.v)}return n};
+const H=n=>n?1+Math.max(H(n.l),H(n.r)):-1;
+const build=a=>a.reduce(ins,null);
+const find=(n,v)=>!n?null:v==n.v?n:find(v<n.v?n.l:n.r,v);
+const MAIN=[40,20,60,10,70,80];
+const hmap=(n,m=new Map())=>{if(n){m.set(String(n.v),H(n));hmap(n.l,m);hmap(n.r,m)}return m};
+
+/* ---- tree renderer ---- */
+function R(root,o={}){const P=[];let i=0,md=0;
+const w=(n,d,k,par)=>{if(!n){if(o.nulls){P.push({k,x:i++,d,nul:1,par});md=Math.max(md,d)}return}
+w(n.l,d+1,n.v+'L',String(n.v));P.push({k:String(n.v),x:i++,d,v:n.v,par});md=Math.max(md,d);w(n.r,d+1,n.v+'R',String(n.v))};
+w(root,0,'',null);if(!P.length)return'<p class="mu">Empty tree</p>';
+const X=p=>p.x*46+26,Y=p=>p.d*58+30,M=Object.fromEntries(P.map(p=>[p.k,p]));let s='';
+P.forEach(p=>{if(p.par!=null){const q=M[p.par],on=o.path&&o.path.has(p.k)&&o.path.has(p.par);s+=`<line class="e${on?' p':''}" x1="${X(q)}" y1="${Y(q)}" x2="${X(p)}" y2="${Y(p)}"/>`}});
+P.forEach(p=>{const c=o.cur===p.k?' cur':o.path&&o.path.has(p.k)?' p':'',lb=o.lab&&o.lab.get(p.k);
+if(p.nul){const t=o.nul1||(o.lab&&o.lab.has(p.k))?'-1':'∅';s+=`<rect class="n nl${c}" x="${X(p)-11}" y="${Y(p)-11}" width="22" height="22" rx="4"/><text class="t sm${c}" x="${X(p)}" y="${Y(p)}">${t}</text>`}
+else s+=`<circle class="n${c}" cx="${X(p)}" cy="${Y(p)}" r="17"/><text class="t${c}" x="${X(p)}" y="${Y(p)}">${p.v}</text>`+(lb!==undefined?`<text class="lb" x="${X(p)+15}" y="${Y(p)-17}">${o.pre||'h='}${lb}</text>`:'')});
+const W=i*46+6;return`<svg viewBox="0 0 ${W} ${(md+1)*58+10}" style="width:${W}px;max-width:100%">${s}</svg>`}
+
+/* ---- helpers ---- */
+function Stp(el,n,fn){let i=0;el.className='stp';el.innerHTML='<button class="b" data-d="-1">◀ Previous</button><span class="ct"></span><button class="b" data-d="1">Next ▶</button>';
+const u=()=>{el.querySelector('.ct').textContent=`Step ${i+1} / ${n}`;const[p,x]=el.querySelectorAll('button');p.disabled=!i;x.disabled=i==n-1;fn(i)};
+el.onclick=e=>{const d=e.target.dataset.d;if(d){i=Math.max(0,Math.min(n-1,i+ +d));u()}};u()}
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const hl=s=>esc(s).replace(/(\/\/.*)|\b(int|if|return|class|private|public|using|namespace|void|nullptr)\b|\b(max|getHeight)\b|\b(\d+)\b/g,(m,c,k,f,n)=>c?`<i class="c">${c}</i>`:k?`<i class="k">${k}</i>`:f?`<i class="f">${f}</i>`:`<i class="n">${n}</i>`);
+const FN=["int getHeight(BST* root) {","    if (root == nullptr) {","        return -1;","    }","    int leftHeight = getHeight(root->left);","    int rightHeight = getHeight(root->right);","    return 1 + max(leftHeight, rightHeight);","}"];
+const CB=(a,lines=FN,n0=1)=>`<div class="code">${lines.map((l,i)=>`<div class="cl${i===a?' on':''}"><b>${i+n0}</b>${hl(l)}</div>`).join('')}</div>`;
+const SK=fr=>`<div class="stk">`+(fr.length?fr.slice().reverse().map((f,i)=>`<div class="fc${i?'':' top'}${f.nul?' nu':''}"><b>${f.lab}</b>${f.nul?'':`<span>leftHeight = ${f.L}</span><span>rightHeight = ${f.R}</span>`}<span>returns ${f.r}</span></div>`).join(''):'<div class="mu">stack is empty</div>')+`<div class="base">▔▔ bottom of the stack (main) ▔▔</div></div>`;
+const T=build(MAIN);
+
+/* ---- 0 Fundamentals ---- */
+$('#s0').innerHTML=`<h1>Height of a BST</h1><p class="mu">Learn the logic, not the code. Every section has buttons: you control each step.</p>
+<h2>Fundamentals</h2>
+<p><b>Height of a node</b> = the number of <i>edges</i> on the longest path going <i>down</i> from that node to a leaf. <b>Height of the tree</b> = height of the root.</p>
+<div class="g2"><div class="card"><b>Height vs depth</b><p>Depth looks <i>up</i>: edges from the root down to this node. Height looks <i>down</i>: edges from this node to its deepest leaf. Node 60 has depth 1 and height 2.</p>
+<div class="row"><button class="b on" data-m="h">Show height</button><button class="b" data-m="d">Show depth</button></div><div class="box" id="t0"></div></div>
+<div class="card"><b>Why edges, why -1, why 0?</b>
+<p><b>Edges, not nodes:</b> a single node has no steps to take, so its height is 0. Counting edges gives that naturally.</p>
+<p><b>Leaf = 0:</b> a leaf has no children. Its answer is <code>1 + max(-1, -1) = 0</code>.</p>
+<p><b>nullptr = -1:</b> an empty subtree is one step <i>shorter</i> than a leaf. If it returned 0, a leaf would become <code>1 + max(0,0) = 1</code>, which is wrong. Returning -1 cancels the extra <code>+1</code>.</p>
+<p>Think of it like floors: a leaf is floor 0, the empty air below it is floor -1.</p></div></div>
+<h3>Heights fill in from the bottom</h3><p>Red squares are nullptr. Each node waits for its children, then computes its own height.</p>
+<div id="p0"></div><div class="card msg" id="m0"></div><div class="box" id="t00"></div>
+<h3>Try it: visual BST builder</h3>
+<div class="row"><input id="iv" type="number" placeholder="number"><button class="b" id="bi">Insert</button><button class="b" id="bd">Delete</button><button class="b" id="br">Reset</button></div>
+<div class="m" id="bm"></div><div class="card"><div class="box" id="tb"></div><p id="bs"></p></div>`;
+let mode='h';const dep=(n,d=0,m=new Map())=>{if(n){m.set(String(n.v),d);dep(n.l,d+1,m);dep(n.r,d+1,m)}return m};
+const t0=()=>$('#t0').innerHTML=R(T,{lab:mode=='h'?hmap(T):dep(T),pre:mode=='h'?'h=':'d='});t0();
+$('#s0').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;$('#s0').querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('on',x==b));t0()});
+const ORD=[10,20,80,70,60,40],LEAF=n=>n.l||n.r?0:1;
+Stp($('#p0'),7,i=>{const lab=new Map();ORD.slice(0,i).forEach(v=>lab.set(String(v),H(find(T,v))));
+$('#t00').innerHTML=R(T,{nulls:1,nul1:1,lab,cur:i?String(ORD[i-1]):null});
+if(!i){$('#m0').innerHTML='Start. No node knows its height yet. Leaves go first.';return}
+const n=find(T,ORD[i-1]),l=n.l?H(n.l):-1,r=n.r?H(n.r):-1;
+$('#m0').innerHTML=`Node <b>${n.v}</b>: left = <code>${l}</code>${n.l?'':' (nullptr)'}, right = <code>${r}</code>${n.r?'':' (nullptr)'}.<br><code>1 + max(${l}, ${r}) = ${H(n)}</code>${n==T?' ← height of the whole tree.':n.l||n.r?'':' ← leaf, so 0.'}`});
+let B=build(MAIN);
+function bld(msg=''){const pth=new Set(),seq=[];let c=B;while(c){pth.add(String(c.v));seq.push(c.v);c=H(c.l)>=H(c.r)?c.l:c.r}
+$('#tb').innerHTML=R(B,{lab:hmap(B),path:pth});$('#bm').textContent=msg;
+$('#bs').innerHTML=B?`Tree height: <b class="ok">${H(B)}</b> &nbsp; Longest path (green): <code>${seq.join(' → ')}</code>`:'The tree is empty. Height of an empty tree = -1.'}
+const iv=()=>{const v=parseInt($('#iv').value);$('#iv').value='';return v};
+$('#bi').onclick=()=>{const v=iv();if(isNaN(v))return bld('Type a whole number first.');if(find(B,v))return bld(`${v} is already in the tree.`);if(hmap(B).size>=14)return bld('Tree is full for this view (14 nodes).');B=ins(B,v);bld(`Inserted ${v}. Heights on its path were recalculated.`)};
+$('#bd').onclick=()=>{const v=iv();if(isNaN(v))return bld('Type a whole number first.');if(!find(B,v))return bld(`${v} is not in the tree.`);B=del(B,v);bld(`Deleted ${v}.`)};
+$('#br').onclick=()=>{B=build(MAIN);bld('Reset to the starting tree.')};bld();
+
+/* ---- 1 Code explanation ---- */
+const EX=[
+{t:'The function header. It receives a pointer to the <b>root of some subtree</b> and returns that subtree’s height as an int. Each call only thinks about its own subtree.',v:'root = 20',k:'20',ex:'Example: we are inside getHeight(20).'},
+{t:'<b>Base case check.</b> Is there no node here? A nullptr means an empty subtree. Without this check the recursion would never stop.',v:'root = nullptr → condition is true',k:'10L',ex:'Example: the left child of 10 does not exist, so root is nullptr.'},
+{t:'<b>Return -1.</b> An empty subtree has height -1, so that a leaf works out as <code>1 + max(-1,-1) = 0</code>. This line ends the call at once: no deeper calls.',v:'returns -1',k:'10L',ex:'The caller (node 10) receives -1.'},
+{t:'End of the if block. If root was <i>not</i> null, the program skips the if and continues below.',v:'root = 20 (not null)',k:'20',ex:'For node 20 the condition was false, so we continue.'},
+{t:'<b>Ask the left subtree: how tall are you?</b> We trust recursion to answer. The program pauses here until that call returns.',v:'leftHeight = getHeight(10) = 0',k:'10',ex:'Node 10 is a leaf, so it returns 0.'},
+{t:'<b>Ask the right subtree the same question.</b> Node 20 has no right child, so this call hits the base case.',v:'leftHeight = 0, rightHeight = -1',k:'20R',ex:'getHeight(nullptr) returns -1.'},
+{t:'<b>Combine.</b> We need both sides because the tallest branch decides the height. <code>max</code> picks the taller one. <code>+1</code> counts the edge from this node down to that child. If we only checked the left of 40, we would answer 2, but the right side makes the true height 3.',v:'1 + max(0, -1) = 1',k:'20',ex:'Height of 20 is 1.'},
+{t:'End of the function. The value 1 goes back to the caller, getHeight(40), where it becomes <code>leftHeight</code>.',v:'getHeight(20) returned 1',k:'40',ex:'The stack card for 20 is removed.'}];
+$('#s1').innerHTML=`<h2>Code Explanation</h2><p>Walk through <code>getHeight()</code> one line at a time. The example call is <code>getHeight(20)</code>.</p>
+<div class="g2"><div><div id="c1"></div><details style="margin-top:12px"><summary class="mu">Show the full class</summary><div class="code"><pre style="margin:0;padding:0 12px;font:inherit">${hl(`class BST {\nprivate:\n    int data; BST* left; BST* right; int height;\npublic:\n    BST(int val) {\n        data = val; left = nullptr;\n        right = nullptr; height = 0;\n    }\n    int getHeight(BST* root) { ... }\n};`)}</pre></div></details></div>
+<div><div class="box" id="t1"></div><div class="card msg" id="m1"></div><div id="p1"></div></div></div>
+<h3>Why both sides, and why max()?</h3><div class="card"><p>A node cannot know its height until it knows how tall each child is. Height means the <i>longest</i> downward path, so the taller child wins: that is <code>max</code>. Then we add 1 for the edge between the node and that child.</p></div>`;
+Stp($('#p1'),8,i=>{const e=EX[i];$('#c1').innerHTML=CB(i);$('#t1').innerHTML=R(T,{nulls:1,cur:e.k,path:new Set(['40','20'])});
+$('#m1').innerHTML=`<b>Line ${i+1}:</b> <code>${esc(FN[i].trim())}</code><p>${e.t}</p><p><span class="m">${e.v}</span></p><p class="mu">${e.ex}</p>`});
+
+/* ---- 2 Dry run ---- */
+function trace(root){const S=[],st=[],done=new Map();
+const snap=(msg,line,cur,x={})=>S.push({msg,line,cur,stack:st.map(f=>({...f})),done:new Map(done),...x});
+function call(n,k,from,dir){const f={k,nul:!n,lab:n?`getHeight(${n.v})`:'getHeight(nullptr)',L:'?',R:'?',r:'?'};st.push(f);
+snap(`<b>Call ${f.lab}</b> (${from}). A new card is pushed on the stack.`,0,k,{dir});let ret;
+if(!n){snap('<b>root == nullptr is TRUE.</b> The program has gone as deep as it can on this path.',1,k,{dir:'base'});f.r=-1;done.set(k,-1);
+snap('<b>return -1.</b> Base case: no more calls. This card is popped and -1 goes to the caller.',2,k,{dir:'base'});st.pop();return -1}
+snap(`root is ${n.v}, not nullptr, so the if is skipped.`,1,k,{dir});
+snap(`<code>leftHeight = getHeight(root->left)</code>. Left child of ${n.v} is ${n.l?n.l.v:'nullptr'}. Moving left.`,4,k,{dir:'L'});
+const lh=call(n.l,n.l?String(n.l.v):n.v+'L',`root->left of ${n.v}`,'L');f.L=lh;
+snap(`Back in getHeight(${n.v}): <b>leftHeight = ${lh}</b>.`,4,k,{dir:'U'});
+snap(`<code>rightHeight = getHeight(root->right)</code>. Right child of ${n.v} is ${n.r?n.r.v:'nullptr'}. Moving right.`,5,k,{dir:'R'});
+const rh=call(n.r,n.r?String(n.r.v):n.v+'R',`root->right of ${n.v}`,'R');f.R=rh;
+snap(`Back in getHeight(${n.v}): <b>rightHeight = ${rh}</b>.`,5,k,{dir:'U'});
+const m=Math.max(lh,rh);snap(`<code>max(${lh}, ${rh}) = ${m}</code>. The taller side is the ${lh>=rh?'left':'right'}.`,6,k,{dir:'U'});
+f.r=1+m;done.set(k,1+m);snap(`<b>return 1 + ${m} = ${1+m}</b>. Height of ${n.v} is ${1+m}. The card is popped and ${1+m} goes to the caller.`,6,k,{dir:'U'});st.pop();return 1+m}
+call(root,'40','called from main','L');snap('The stack is empty. <b>getHeight(40) returned 3</b> to main. That is the height of the tree.',7,'40',{dir:'U'});return S}
+const S2=trace(T);
+$('#s2').innerHTML=`<h2>Recursion Dry Run</h2><p>The most important part. Click <b>Next</b> and follow the amber node. No autoplay: you decide when to move.</p>
+<div id="p2"></div><div class="g2"><div><div class="card box" id="t2"></div><div class="card msg" id="m2" style="margin-top:12px"></div></div>
+<div><div id="c2"></div><h3 style="margin-top:16px">Call stack (newest on top)</h3><div id="k2"></div></div></div>`;
+const DL={L:'◀ moving LEFT',R:'moving RIGHT ▶',U:'▲ returning',base:'■ base case'};
+Stp($('#p2'),S2.length,i=>{const s=S2[i];$('#t2').innerHTML=R(T,{nulls:1,cur:s.cur,lab:s.done,path:new Set(s.stack.map(f=>f.k))});
+$('#c2').innerHTML=CB(s.line);$('#k2').innerHTML=SK(s.stack);
+const top=s.stack[s.stack.length-1];$('#m2').innerHTML=`<span class="bd ${s.dir}">${DL[s.dir]}</span><span class="mu">stack depth ${s.stack.length}</span><p>${s.msg}</p>`+(top&&!top.nul?`<p class="m">leftHeight = ${top.L} &nbsp; rightHeight = ${top.R}</p>`:'')});
+
+/* ---- 3 Call stack ---- */
+const F=(lab,L='?',R='?',r='?',nul)=>({lab,L,R,r,nul});
+const S3=[
+{ph:'Going deeper',k:'40',st:[F('getHeight(40)')],m:'main calls <code>getHeight(40)</code>. Card 1 goes on the stack. 40 needs its left height, so it calls getHeight(20) and waits.'},
+{ph:'Going deeper',k:'20',st:[F('getHeight(40)'),F('getHeight(20)')],m:'getHeight(20) is pushed on top. It also waits: it calls getHeight(10).'},
+{ph:'Going deeper',k:'10',st:[F('getHeight(40)'),F('getHeight(20)'),F('getHeight(10)')],m:'getHeight(10) is pushed. It calls getHeight(nullptr) for its left child.'},
+{ph:'Base case',k:'10L',st:[F('getHeight(40)'),F('getHeight(20)'),F('getHeight(10)'),F('getHeight(nullptr)','','','-1',1)],m:'root == nullptr is true, so it returns -1 right away. This is the deepest point. Nothing is called below it.'},
+{ph:'Returning',k:'10',st:[F('getHeight(40)'),F('getHeight(20)'),F('getHeight(10)',-1)],m:'The nullptr card is popped. Its -1 lands in 10’s <code>leftHeight</code>. This is the unwinding starting.'},
+{ph:'Returning',k:'10',st:[F('getHeight(40)'),F('getHeight(20)'),F('getHeight(10)',-1,-1,0)],m:'10’s right child is nullptr too (-1). Now <code>1 + max(-1,-1) = 0</code>. getHeight(10) returns 0.'},
+{ph:'Unwinding',k:'20',st:[F('getHeight(40)'),F('getHeight(20)',0,-1,1)],m:'10’s card is gone. 20 now has leftHeight = 0. Its right is nullptr (-1). <code>1 + max(0,-1) = 1</code>.'},
+{ph:'Unwinding',k:'40',st:[F('getHeight(40)',1,2,3)],m:'20’s card is gone. 40 has leftHeight = 1. The right side (60 → 70 → 80) returns 2, see the Dry Run. <code>1 + max(1,2) = 3</code>.'},
+{ph:'Done',k:null,st:[],m:'The stack is empty. 3 was returned to main. Every card was pushed once and popped once.'}];
+$('#s3').innerHTML=`<h2>Recursion Call Stack</h2>
+<div class="cmp"><div class="card"><b>Going deeper:</b> each call pushes a new card and pauses its parent.</div><div class="card"><b>Base case:</b> <code>nullptr</code> returns -1 without calling anything.</div><div class="card"><b>Returning:</b> a call finishes and hands one number to its caller.</div><div class="card"><b>Unwinding:</b> cards pop one by one, last in, first out, like plates.</div></div>
+<h3>Path 40 → 20 → 10 → nullptr, then back</h3><div id="p3"></div><div class="g2"><div class="card box" id="t3"></div><div><div id="k3"></div></div></div><div class="card msg" id="m3" style="margin-top:12px"></div>`;
+Stp($('#p3'),S3.length,i=>{const s=S3[i];$('#t3').innerHTML=R(T,{nulls:1,cur:s.k,path:new Set(s.st.map((f,j)=>['40','20','10','10L'][j]))});
+$('#k3').innerHTML=SK(s.st);$('#m3').innerHTML=`<span class="bd ${i<3?'R':i==3?'base':'U'}">${s.ph}</span><p>${s.m}</p>`});
+
+/* ---- 4 Height updates ---- */
+$('#s4').innerHTML=`<h2>Updating the Height Variable</h2>
+<div class="cmp"><div class="card"><b>Approach A: calculate when needed</b><p>Call <code>getHeight(root)</code>. It visits <i>every</i> node: O(n) each time. Nothing extra is stored.</p></div>
+<div class="card"><b>Approach B: store it in each node</b><p>Keep <code>height</code> inside the node and fix it after each insert or delete. Reading it is O(1). Updating touches only the path from the changed node to the root.</p></div></div>
+<h3>The update line</h3>${CB(-1,['root->height = 1 + max(','    root->left  ? root->left->height  : -1,','    root->right ? root->right->height : -1',');'],1)}
+<p>The ternary <code>cond ? A : B</code> means: if cond is true use A, else use B. Here the condition is “does this child exist?” (a non-null pointer counts as true). A missing child falls back to <b>-1</b>, the same value as nullptr in getHeight.</p>
+<div class="card"><b>Try the ternary</b><div class="row">left child: <select id="ql"></select> right child: <select id="qr"></select></div><div id="qo" class="m" style="line-height:1.9"></div></div>
+<h3>Insert 90 and watch the heights change</h3><p>Stored heights are shown in violet. Only nodes on the path from the new node up to the root are recalculated.</p>
+<div id="p4"></div><div class="card box" id="t4"></div><div class="card msg" id="m4" style="margin-top:12px"></div>
+<h3>Why AVL trees need this</h3><div class="card"><p>An AVL tree must keep <code>height(left) - height(right)</code> between -1 and 1 at every node. After each insert it checks that balance factor on the way up, and fixes a bad node with a rotation. If every check needed a full <code>getHeight()</code>, it would be slow. Stored heights make each check O(1). Rotations then update heights of the nodes they moved.</p></div>`;
+const opt='<option value="x">none (nullptr)</option><option>0</option><option>1</option><option>2</option>';$('#ql').innerHTML=opt;$('#qr').innerHTML=opt;
+const q=()=>{const g=id=>{const v=$(id).value;return v=='x'?null:+v},l=g('#ql'),r=g('#qr');const a=l===null?-1:l,b=r===null?-1:r;
+$('#qo').innerHTML=`root->left ? ... : -1 → ${l===null?'<span class="bad">nullptr is false → -1</span>':`<span class="ok">exists → ${l}</span>`}<br>root->right ? ... : -1 → ${r===null?'<span class="bad">nullptr is false → -1</span>':`<span class="ok">exists → ${r}</span>`}<br>root->height = 1 + max(${a}, ${b}) = <b>${1+Math.max(a,b)}</b>`};
+$('#ql').onchange=$('#qr').onchange=q;q();
+const T4=build([...MAIN,90]),PA=[90,80,70,60,40];
+Stp($('#p4'),7,i=>{const lab=hmap(T);const msgs=['Before: every stored height is correct.'];
+if(i>=1){lab.set('90',0);msgs[1]='Insert 90 as the right child of 80. A new node starts with <code>height = 0</code>. The old heights are now outdated.'}
+const note=[];for(let j=1;j<Math.min(i,5);j++){const n=find(T4,PA[j]),l=n.l?lab.get(String(n.l.v)):-1,r=n.r?lab.get(String(n.r.v)):-1;lab.set(String(n.v),1+Math.max(l,r));note[j+1]=`Recalculate <b>${n.v}</b>: <code>1 + max(${l}, ${r}) = ${1+Math.max(l,r)}</code>${lab.get(String(n.v))!==H(find(T,n.v))?' (changed)':''}.`}
+let m=i<2?msgs[i]:i<6?note[i]:'Nodes 20 and 10 are <b>not</b> on the insertion path, so their heights stay untouched. The tree height grew from 3 to 4.';
+$('#t4').innerHTML=R(i?T4:T,{lab,pre:'h=',cur:i&&i<6?String(PA[Math.min(i-1,4)]):null,path:i>5?new Set(PA.map(String)):null});$('#m4').innerHTML=m});
+
+/* ---- 5 Practice ---- */
+const Q=[
+{t:'Height of a single-node BST (just 50).',tr:build([50]),a:[0],l:['height'],e:'No edges below the node. <code>1 + max(-1,-1) = 0</code>.'},
+{t:'Height of this BST (root 50, children 30 and 70).',tr:build([50,30,70]),a:[1],l:['height'],e:'Both children are leaves (0). Root = <code>1 + max(0,0) = 1</code>.'},
+{t:'Height of this unbalanced BST (10 → 20 → 30 → 40).',tr:build([10,20,30,40]),a:[3],l:['height'],e:'It is a chain. Leaf 40 = 0, 30 = 1, 20 = 2, 10 = 3. A skewed tree is as tall as it has levels minus one.'},
+{t:'In the tutorial tree, at node 60, what are leftHeight and rightHeight?',tr:T,nl:1,a:[-1,1],l:['leftHeight','rightHeight'],e:'60 has no left child, so getHeight(nullptr) = -1. Its right child 70 has a child 80, so height(70) = 1.'},
+{t:'In the tutorial tree, what does getHeight(root->left->left->left) return?',tr:T,nl:1,a:[-1],l:['result'],e:'root->left = 20, ->left = 10, ->left = nullptr. So the call receives nullptr and returns -1.'}];
+$('#s5').innerHTML=`<h2>Practice</h2><p>Answer first, then check. The explanation appears only after you submit. <span id="sc" class="m"></span></p>`+Q.map((q,i)=>`<div class="card" style="margin:12px 0"><b>Question ${i+1}.</b> ${q.t}<div class="box">${R(q.tr,{nulls:q.nl})}</div><div class="row">${q.l.map((l,j)=>`${l}: <input type="number" id="a${i}_${j}">`).join(' ')}<button class="b" data-q="${i}">Check answer</button></div><div id="r${i}"></div></div>`).join('');
+let sc=0,dn=new Set();$('#s5').onclick=e=>{const i=e.target.dataset.q;if(i==null||dn.has(i))return;const q=Q[i],g=q.a.map((_,j)=>$(`#a${i}_${j}`).value);if(g.some(v=>v===''))return $(`#r${i}`).innerHTML='<p class="bad">Enter a number in every box.</p>';
+dn.add(i);const ok=q.a.every((a,j)=>+g[j]===a);if(ok)sc++;$(`#r${i}`).innerHTML=`<p class="${ok?'ok':'bad'}"><b>${ok?'Correct.':'Not quite.'}</b> Answer: <code>${q.a.join(', ')}</code></p><p>${q.e}</p>`;e.target.disabled=true;$('#sc').textContent=`Score: ${sc} / ${dn.size} answered`};
+
+/* ---- navigation ---- */
+const NM=['Fundamentals','Code Explanation','Recursion Dry Run','Call Stack','Height Updates','Practice'];let cur=0;
+$('#nav').innerHTML=NM.map((n,i)=>`<button data-s="${i}">${i+1}. ${n}</button>`).join('');
+function go(i){cur=Math.max(0,Math.min(5,i));document.querySelectorAll('section').forEach((s,j)=>s.classList.toggle('on',j==cur));
+document.querySelectorAll('nav button').forEach((b,j)=>b.classList.toggle('on',j==cur));$('#pg i').style.width=(cur+1)/6*100+'%';
+$('#pv').disabled=!cur;$('#nx').disabled=cur==5;scrollTo(0,0)}
+$('#nav').onclick=e=>{if(e.target.dataset.s)go(+e.target.dataset.s)};$('#pv').onclick=()=>go(cur-1);$('#nx').onclick=()=>go(cur+1);go(0);
+</script></body></html>
