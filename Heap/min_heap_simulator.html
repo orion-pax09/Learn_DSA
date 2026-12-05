@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Min Heap Simulator (C++)</title>
+<style>
+:root{--bg:#0b1020;--panel:#131a2e;--panel2:#0e1526;--line:#273352;--text:#e6ebf7;--muted:#94a2c3;--blue:#3b82f6;--yellow:#facc15;--red:#ef4444;--green:#22c55e;--mono:ui-monospace,SFMono-Regular,Consolas,Menlo,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:15px/1.55 system-ui,Segoe UI,Roboto,sans-serif;padding-bottom:130px}
+header{padding:14px 16px 0;max-width:1600px;margin:auto}
+h1{font-size:20px;margin-bottom:10px}
+h2{font-size:17px;margin-bottom:8px}
+h3{font-size:12px;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em}
+button{background:#1c2641;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 13px;font:inherit;font-size:13.5px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--blue)}
+button:disabled{opacity:.35;cursor:default}
+button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.tabs,.chips{display:flex;gap:8px;flex-wrap:wrap}
+.intro{margin-top:10px;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:10px;padding:10px 14px}
+.chips{margin-top:8px}.chips button{font-size:12.5px;padding:4px 10px}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:14px;padding:14px 16px;max-width:1600px;margin:auto;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+#code{background:var(--panel2);border-radius:8px;height:clamp(240px,34vh,520px);overflow:auto;font:13px/1.65 var(--mono);padding:8px 0;position:relative}
+.cl{display:flex;white-space:pre;border-left:3px solid transparent;min-width:max-content}
+.cl .n{width:38px;text-align:right;padding-right:10px;color:#536186;user-select:none;flex:none}
+.cl.hl{background:rgba(59,130,246,.28);border-left-color:var(--blue)}
+.cl.caller{background:rgba(148,162,195,.13);border-left-color:var(--muted)}
+.k{color:#c792ea}.c{color:#6f81ab;font-style:italic}.num{color:#f78c6c}
+#explain{border-left:4px solid var(--green);min-height:92px}
+.vars{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}
+.var{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-family:var(--mono)}
+.var small{display:block;color:var(--muted);font-size:11px}.var b{font-size:15px}
+.var.off{opacity:.4}.var.chg{border-color:var(--yellow);background:rgba(250,204,21,.1)}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.stat{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:4px 12px;font-size:13px}
+.stat b{font-family:var(--mono);font-size:17px;margin-left:5px}
+svg{width:100%;height:auto;display:block}
+.edge{stroke:#41507a;stroke-width:2}.edge.bad{stroke:var(--red);stroke-dasharray:6 5}
+.node circle{fill:#202b4a;stroke:#5a6b99;stroke-width:2;transition:fill .35s,stroke .35s}
+.node text,.ghost text{fill:#fff;font:700 16px var(--mono);text-anchor:middle}
+.node .idx{font-size:10px;fill:var(--muted);font-weight:400}
+.node{cursor:pointer}
+.node.cur circle,.cell.cur{fill:var(--blue);background:var(--blue);border-color:#93c5fd}
+.node.cmp circle,.cell.cmp{fill:#a16207;stroke:var(--yellow);background:#a16207;border-color:var(--yellow)}
+.node.bad circle,.cell.bad{fill:#b91c1c;stroke:#fca5a5;background:#b91c1c;border-color:#fca5a5}
+.node.good circle,.cell.good{fill:#15803d;stroke:#86efac;background:#15803d;border-color:#86efac}
+.node.cur circle{stroke:#bfdbfe;stroke-width:3}
+.node.gone circle{fill:transparent;stroke-dasharray:4 4}.node.gone{opacity:.45}
+.node.sel circle{stroke:#fff;stroke-width:4}
+.ghost circle{fill:var(--green);stroke:#fff;stroke-width:2}
+.arr{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
+.cell{border:2px solid #5a6b99;background:#202b4a;border-radius:7px;text-align:center;font:700 15px var(--mono);padding:7px 0;cursor:pointer;transition:background .35s}
+.cell.off{background:transparent;border-style:dashed;color:#5d6a8e;border-color:#34416a}
+.cell.sel{outline:2px solid #fff}
+.ix{text-align:center;font:11px var(--mono);color:var(--muted)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px}
+.ba{display:grid;grid-template-columns:64px 1fr;gap:4px 8px;font:13.5px var(--mono);overflow-wrap:anywhere}
+.ba mark{background:rgba(250,204,21,.25);color:var(--yellow);border-radius:3px;padding:0 2px}
+#history{max-height:230px;overflow:auto}
+.h{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;margin-bottom:5px;font:12.5px var(--mono);flex-wrap:wrap}
+#formula{font:13.5px var(--mono);background:var(--panel2);border-radius:8px;padding:9px 11px;margin-top:8px}
+footer{position:fixed;bottom:0;left:0;right:0;background:rgba(14,21,38,.97);border-top:1px solid var(--line);padding:9px 12px}
+.ctrl{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;align-items:center}
+.bar{height:5px;background:#243050;border-radius:4px;margin:0 auto 8px;max-width:900px}
+#fill{height:100%;background:var(--blue);border-radius:4px;width:0}
+#count{font:13px var(--mono);color:var(--muted);min-width:110px;text-align:center}
+.learn{max-width:1600px;margin:auto;padding:0 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:12px}
+.learn>*,main>*{min-width:0}.learn .panel{margin:0}.learn p,.learn li{margin-bottom:7px;font-size:14px}.learn ul{padding-left:18px}
+.wide{grid-column:1/-1;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:700px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}th{background:var(--panel2)}
+code,pre{font-family:var(--mono);color:#a5d6ff}
+details pre{background:var(--panel2);padding:12px;border-radius:8px;overflow:auto;max-height:420px;font-size:12.5px;margin-top:8px;color:var(--text)}
+summary{cursor:pointer;font-weight:600}
+@media(max-width:920px){main{grid-template-columns:1fr}#visual{order:-1}#code{height:300px}body{padding-bottom:180px}.arr{gap:2px}.cell{font-size:12px}footer button{padding:6px 8px;font-size:12px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Array-Based Min Heap in C++: Step-by-Step Simulator</h1>
+  <nav class="tabs" id="tabs"></nav>
+  <div class="intro" id="intro"></div>
+  <div class="chips" id="chips"></div>
+</header>
+<main>
+  <section id="left">
+    <div class="panel"><h3 id="codeTitle">C++ code</h3><div id="code"></div></div>
+    <div class="panel" id="explain" aria-live="polite"><h3 id="phase"></h3><p id="text"></p></div>
+    <div class="panel"><h3>Variable inspector</h3><div class="vars" id="vars"></div></div>
+  </section>
+  <section id="visual">
+    <div class="panel">
+      <div class="stats" id="stats"></div>
+      <svg id="tree" viewBox="0 0 700 320" role="img" aria-label="Min heap binary tree"></svg>
+      <h3>Array: int heap[10]</h3>
+      <div class="arr" id="arr"></div>
+      <div class="legend"><span><i style="background:var(--blue)"></i>Current</span><span><i style="background:var(--yellow)"></i>Comparing</span><span><i style="background:var(--red)"></i>Violation (red dashed edge too)</span><span><i style="background:var(--green)"></i>Swapped / restored</span><span>Dashed cell = outside active heap</span></div>
+    </div>
+    <div class="panel"><h3>State before and after this step</h3><div class="ba" id="ba"></div></div>
+    <div class="panel"><h3>Index formulas (click any node or cell)</h3><div id="formula"></div></div>
+    <div class="panel"><h3>Results so far (click to jump)</h3><div id="history"></div></div>
+  </section>
+</main>
+
+<section class="learn">
+  <div class="panel"><h2>Percolate Up vs Percolate Down</h2>
+    <p><b>Percolate Up:</b> a node is <i>smaller than its parent</i>. Compare with <b>one</b> node (the parent) and climb toward the root. Used by <code>insert</code>.</p>
+    <p><b>Percolate Down:</b> a node is <i>larger than a child</i>. Compare with <b>two</b> children, pick the smaller one, and sink toward the leaves. Used by <code>extractMin</code> and <code>buildHeap</code>.</p>
+    <p><b>Why the smaller child?</b> It becomes the parent of the other child, so it must be the smaller of the two.</p>
+    <p><b>Arbitrary delete:</b> the replacement can go either way. If it is smaller than its new parent, go up. Otherwise try going down. Never both. Try the "Bonus" case in tab 4.</p>
+  </div>
+  <div class="panel"><h2>Parent and child formulas</h2>
+    <p>The tree is only a picture. The data is an array filled level by level, left to right.</p>
+    <ul><li><code>parent = (i - 1) / 2</code> (integer division drops the remainder)</li><li><code>leftChild = 2 * i + 1</code></li><li><code>rightChild = 2 * i + 2</code></li><li>Last non-leaf = <code>n / 2 - 1</code></li></ul>
+    <p>Example: index 3 has parent (3-1)/2 = 1, left child 7 and right child 8. A child exists only if its index is <code>&lt; size</code>.</p>
+  </div>
+  <div class="panel"><h2>public vs private</h2>
+    <p><code>insert</code>, <code>buildHeap</code>, <code>extractMin</code> and <code>deleteKey</code> are <b>public</b>: they are what a user of the class asks the heap to do.</p>
+    <p><code>percolateUp</code>, <code>percolateDown</code> and <code>mySwap</code> are <b>private</b> helpers. Calling them from outside with a wrong index, or at the wrong time, could damage the heap. Hiding them is encapsulation.</p>
+  </div>
+  <div class="panel"><h2>Why <code>int &amp;swaps</code>?</h2>
+    <p><code>&amp;</code> means pass-by-reference: <code>swaps</code> inside the function is another name for the caller's variable. So <code>swaps++</code> changes the original, and the total survives after the function returns.</p>
+    <p>With plain <code>int swaps</code>, each function would increment a copy, and your total would stay 0.</p>
+    <p><code>mySwap(int &amp;a, int &amp;b)</code> uses references for the same reason: it must change the real array elements.</p>
+  </div>
+  <div class="panel wide"><h2>Comparison of the four operations</h2>
+    <table><tr><th>Operation</th><th>Where it starts</th><th>Direction</th><th>Time</th><th>Swaps in this lab</th></tr>
+    <tr><td>Insert</td><td>New last index, <code>size - 1</code></td><td>Up</td><td>O(log n)</td><td>6 over 8 inserts</td></tr>
+    <tr><td>Build Heap (bottom-up)</td><td>Index <code>n/2 - 1</code> back to 0</td><td>Down</td><td>O(n)</td><td>3</td></tr>
+    <tr><td>Extract Min</td><td>Root, index 0</td><td>Down</td><td>O(log n)</td><td>1, then 2</td></tr>
+    <tr><td>Delete Arbitrary Key</td><td>Index of the key</td><td>Up or Down</td><td>O(n) search + O(log n) repair = <b>O(n)</b></td><td>1</td></tr></table>
+  </div>
+  <div class="panel wide"><h2>Complexity</h2>
+    <p>A heap with n elements has height about log₂ n. Insert and Extract Min move along one root-to-leaf path, so they are <b>O(log n)</b>.</p>
+    <p><b>Deletion:</b> repairing the heap is O(log n). But <code>deleteKey(key)</code> first has to <i>search</i> the array, which is O(n), so the whole function is O(n). It is O(log n) only if you already know the index. This is a good point to get right in an exam or viva.</p>
+    <p><b>Bottom-up Build Heap is O(n):</b> about half the nodes are leaves and move 0 levels, a quarter move at most 1, an eighth at most 2. The sum n/4·1 + n/8·2 + n/16·3 + ... stays below n. Inserting one by one is O(n log n) in the worst case.</p>
+    <p>For the same input, the two methods give different arrays here (6 swaps vs 3). Both are valid min heaps, because siblings have no required order.</p>
+  </div>
+  <div class="panel wide"><details><summary>Full runnable C++ program</summary><button id="copy" style="margin-top:8px">Copy code</button><pre id="full"></pre></details></div>
+</section>
+
+<footer>
+  <div class="bar"><div id="fill"></div></div>
+  <div class="ctrl">
+    <button id="prevOp" title="Up arrow">▲ Previous Operation</button>
+    <button id="reset">Reset</button>
+    <button id="prev" title="Left arrow">◀ Previous Step</button>
+    <span id="count"></span>
+    <button id="next" class="on" title="Right arrow">Next Step ▶</button>
+    <button id="play">Play</button>
+    <button id="pause">Pause</button>
+    <button id="nextOp" title="Down arrow">Next Operation ▼</button>
+    <label style="font-size:12px;color:var(--muted)">Speed <select id="speed" style="background:#1c2641;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:4px"><option value="2400">Slow</option><option value="1500" selected>Normal</option><option value="900">Fast</option></select></label>
+  </div>
+</footer>
+
+<script>
+"use strict";
+/* ---------- C++ source. "@tag" marks lines the engine can highlight ---------- */
+const SRC = {
+mySwap:`void mySwap(int &a, int &b) {            @sw
+    int temp = a;                        @sw1
+    a = b;                               @sw2
+    b = temp;                            @sw3
+}`,
+up:`// private helper
+void percolateUp(int i, int &swaps) {    @u
+    while (i > 0) {                      @uw
+        int parent = (i - 1) / 2;        @up
+        if (heap[i] >= heap[parent])     @uc
+            break;                       @ub
+        mySwap(heap[i], heap[parent]);   @us
+        swaps++;                         @un
+        i = parent;                      @um
+    }
+}                                        @ue`,
+down:`// private helper
+void percolateDown(int i, int &swaps) {  @d
+    while (2 * i + 1 < size) {           @dw
+        int leftChild  = 2 * i + 1;      @dl
+        int rightChild = 2 * i + 2;      @dr
+        int smallerChild = leftChild;    @ds
+        if (rightChild < size &&         @dq
+            heap[rightChild] < heap[leftChild])
+            smallerChild = rightChild;   @dp
+        if (heap[i] <= heap[smallerChild]) @dc
+            break;                       @db
+        mySwap(heap[i], heap[smallerChild]); @dx
+        swaps++;                         @dn
+        i = smallerChild;                @dm
+    }
+}                                        @de`,
+insert:`// public
+void insert(int value, int &swaps) {     @i
+    if (size == 10) return;  // full     @if
+    heap[size] = value;                  @ip
+    size++;                              @is
+    percolateUp(size - 1, swaps);        @ic
+}                                        @ie`,
+build:`// public
+void buildHeap(int arr[], int n, int &swaps) { @b
+    if (n > 10) return;                  @bg
+    for (int k = 0; k < n; k++) heap[k] = arr[k]; @bk
+    size = n;                            @bs
+    for (int i = size / 2 - 1; i >= 0; i--) { @bf
+        percolateDown(i, swaps);         @bc
+    }
+}                                        @be`,
+extract:`// public
+int extractMin(int &swaps) {             @x
+    if (size == 0) return -1;            @xg
+    int minValue = heap[0];              @xv
+    heap[0] = heap[size - 1];            @xm
+    size--;                              @xs
+    if (size > 0) percolateDown(0, swaps); @xc
+    return minValue;                     @xr
+}`,
+del:`// public
+void deleteKey(int key, int &swaps) {    @k
+    int index = -1;                      @ki
+    for (int j = 0; j < size; j++) {     @kf
+        if (heap[j] == key) {            @kq
+            index = j;                   @ka
+            break;
+        }
+    }
+    if (index == -1) return; // not found @kn
+    heap[index] = heap[size - 1];        @kr
+    size--;                              @ks
+    if (index == size) return; // was last @kl
+    if (index > 0 &&                     @kc
+        heap[index] < heap[(index - 1) / 2])
+        percolateUp(index, swaps);       @ku
+    else
+        percolateDown(index, swaps);     @kd
+}                                        @ke`
+};
+const strip = s => s.split("\n").map(l => l.replace(/\s*@\w+$/,""));
+
+/* ---------- Step engine: mirrors the C++ and records a snapshot per step ---------- */
+function machine(initial){
+  const m = {h:Array(10).fill(null), size:0, swaps:0, vars:{}, steps:[], hist:[], phase:"", callers:[]};
+  initial.forEach((v,i)=>m.h[i]=v); m.size = initial.length;
+  m.snap = (line, text, o={}) => m.steps.push({line, text, phase:m.phase, h:m.h.slice(), size:m.size, swaps:m.swaps,
+    vars:{...m.vars}, hist:m.hist.slice(), callers:m.callers.slice(), cur:o.cur, cmp:o.cmp||[], bad:o.bad||[], good:o.good||[], gone:o.gone, anim:o.anim});
+  m.log = label => m.hist.push({label, arr:m.h.slice(0,m.size), at:m.steps.length-1});
+  return m;
+}
+const A = m => "["+m.h.slice(0,m.size).join(", ")+"]";
+function call(m, line, fn){ const saved = {...m.vars}; m.callers.push(line); fn(); m.callers.pop(); m.vars = saved; }
+
+function swap(m, a, b, callLine, onSwap){
+  const va = m.h[a], vb = m.h[b];
+  m.snap(callLine, `Call <code>mySwap</code> to exchange ${va} (index ${a}) and ${vb} (index ${b}). Both are passed by reference.`, {cur:a, bad:[a], cmp:[b]});
+  m.callers.push(callLine);
+  m.vars.temp = va;
+  m.snap("sw1", `<code>temp = a</code>: save ${va} so it is not lost.`, {cur:a, cmp:[b]});
+  m.h[a] = vb;
+  m.snap("sw2", `<code>a = b</code>: index ${a} now holds ${vb}. For a moment ${vb} appears twice; ${va} is safe in <code>temp</code>.`, {cur:a, cmp:[b], anim:[b,a,vb]});
+  m.h[b] = va;
+  m.snap("sw3", `<code>b = temp</code>: index ${b} receives ${va}. The swap is complete: ${A(m)}`, {good:[a,b], anim:[a,b,va]});
+  m.callers.pop(); delete m.vars.temp;
+  m.swaps++; onSwap && onSwap();
+}
+
+function percolateUp(m, i){
+  m.vars = {i};
+  m.snap("u", `Enter <code>percolateUp(${i}, swaps)</code>. Start at the node that may be too small.`, {cur:i});
+  while(true){
+    delete m.vars.parent;
+    m.snap("uw", i>0 ? `<code>i = ${i} &gt; 0</code>, so this node has a parent. Continue.` : `<code>i = 0</code>: we reached the root. The loop ends.`, i>0?{cur:i}:{good:[0]});
+    if(!(i>0)) break;
+    const p = Math.floor((i-1)/2); m.vars.parent = p;
+    m.snap("up", `<code>parent = (${i} - 1) / 2 = ${p}</code>. The parent value is ${m.h[p]}.`, {cur:i, cmp:[p]});
+    const stop = m.h[i] >= m.h[p];
+    m.snap("uc", `Is <code>${m.h[i]} &gt;= ${m.h[p]}</code>? ${stop?"<b>Yes.</b> The child is not smaller, so the order is correct.":"<b>No.</b> The child is smaller than its parent: heap property violated."}`, stop?{cur:i,cmp:[p]}:{bad:[i],cmp:[p]});
+    if(stop){ m.snap("ub", `<code>break</code>: the Min Heap property is restored.`, {good:[i,p]}); break; }
+    swap(m, i, p, "us");
+    m.vars.swaps = m.swaps;
+    m.snap("un", `<code>swaps++</code> makes the caller's counter ${m.swaps}, because <code>swaps</code> is a reference.`, {good:[i,p]});
+    i = p; m.vars.i = i;
+    m.snap("um", `<code>i = parent</code>: follow the element upward to index ${i}.`, {cur:i});
+  }
+  m.snap("ue", `<code>percolateUp</code> returns. Heap: ${A(m)}`, {good:[i]});
+}
+
+function percolateDown(m, i, onSwap){
+  m.vars = {i};
+  m.snap("d", `Enter <code>percolateDown(${i}, swaps)</code>. Start at index ${i}, value ${m.h[i]}.`, {cur:i});
+  while(true){
+    m.vars = {i};
+    const has = 2*i+1 < m.size;
+    m.snap("dw", has ? `<code>2*${i}+1 = ${2*i+1} &lt; size (${m.size})</code>: there is at least a left child.` : `<code>2*${i}+1 = ${2*i+1}</code> is not less than size ${m.size}. This node is a leaf, so stop.`, has?{cur:i}:{good:[i]});
+    if(!has) break;
+    const l = 2*i+1, r = l+1;
+    m.vars.leftChild = l;
+    m.snap("dl", `<code>leftChild = 2 * ${i} + 1 = ${l}</code> (value ${m.h[l]}).`, {cur:i, cmp:[l]});
+    m.vars.rightChild = r;
+    const hr = r < m.size;
+    m.snap("dr", `<code>rightChild = 2 * ${i} + 2 = ${r}</code>${hr?` (value ${m.h[r]}).`:`, which is outside the active heap.`}`, {cur:i, cmp:hr?[l,r]:[l]});
+    let s = l; m.vars.smallerChild = s;
+    m.snap("ds", `Assume the left child (${m.h[l]}) is the smaller one.`, {cur:i, cmp:[l]});
+    const better = hr && m.h[r] < m.h[l];
+    m.snap("dq", !hr ? `No right child exists, so the left child stays selected.` : `Is right ${m.h[r]} &lt; left ${m.h[l]}? ${better?"<b>Yes.</b>":"<b>No.</b> Keep the left child."}`, {cur:i, cmp:hr?[l,r]:[l]});
+    if(better){ s = r; m.vars.smallerChild = s; m.snap("dp", `<code>smallerChild = rightChild</code>: index ${r}, value ${m.h[r]}.`, {cur:i, cmp:[s]}); }
+    const stop = m.h[i] <= m.h[s];
+    m.snap("dc", `Is parent <code>${m.h[i]} &lt;= ${m.h[s]}</code> (smaller child)? ${stop?"<b>Yes.</b> The order is correct.":"<b>No.</b> The parent is greater: heap property violated."}`, stop?{cur:i,cmp:[s]}:{bad:[i],cmp:[s]});
+    if(stop){ m.snap("db", `<code>break</code>: no swap needed here.`, {good:[i,s]}); break; }
+    swap(m, i, s, "dx", onSwap);
+    m.vars.swaps = m.swaps;
+    m.snap("dn", `<code>swaps++</code> makes the caller's counter ${m.swaps}.`, {good:[i,s]});
+    if(onSwap) m.log(`Swap ${m.swaps}: indexes ${i} and ${s}`);
+    i = s; m.vars.i = i;
+    m.snap("dm", `<code>i = smallerChild</code>: follow the element down to index ${i}.`, {cur:i});
+  }
+  m.snap("de", `<code>percolateDown</code> returns. Array: ${A(m)}`, {good:[i]});
+}
+
+function runInsert(){
+  const m = machine([]), values = [40,15,60,10,35,5,50,25];
+  m.phase = "Start"; m.snap(null, `The heap is empty (<code>size = 0</code>). We will insert ${values.join(", ")}. Press <b>Next Step</b>.`);
+  values.forEach((v,n)=>{
+    const before = m.swaps, jump = m.steps.length;
+    m.phase = `Insertion ${n+1} of 8: value ${v}`;
+    m.vars = {value:v};
+    m.snap("i", `Call <code>insert(${v}, swaps)</code>.`);
+    m.snap("if", `<code>size = ${m.size}</code>, capacity is 10, so there is room.`);
+    const at = m.size; m.h[at] = v;
+    m.snap("ip", `<code>heap[${at}] = ${v}</code>: place it in the first free slot, which keeps the tree complete. It is not part of the active heap until size grows.`, {cur:at});
+    m.size++;
+    m.snap("is", `<code>size++</code> makes size ${m.size}. Now index ${at} is inside the active heap. The new element is at <code>size - 1</code>.`, {cur:at});
+    call(m, "ic", ()=>{
+      m.snap("ic", `<code>percolateUp(size - 1)</code> = <code>percolateUp(${at})</code>. We start at the new element because it is the only one that can break the rule.`, {cur:at});
+      percolateUp(m, at);
+    });
+    m.snap("ie", `Insertion of ${v} is done. Swaps for this value: <b>${m.swaps-before}</b>. Total: <b>${m.swaps}</b>. Array: ${A(m)}`, {good:[...Array(m.size).keys()]});
+    m.log(`Insert ${v} (+${m.swaps-before} swaps)`); m.hist[m.hist.length-1].jump = jump;
+  });
+  m.phase = "Finished"; m.vars = {}; m.snap(null, `Final heap: <b>${A(m)}</b>. Total swaps: <b>${m.swaps}</b>.`, {good:[...Array(m.size).keys()]});
+  return m.steps;
+}
+
+function runBuild(){
+  const input = [40,15,60,10,35,5,50,25], m = machine(input);
+  m.size = 0;
+  m.phase = "Start"; m.vars = {n:8};
+  m.size = 8; m.snap(null, `The input <code>arr</code> is [${input.join(", ")}]. It is not a heap yet (see the red dashed edges). Instead of inserting one by one, we repair the whole array from the bottom up.`); m.size = 0;
+  m.h = Array(10).fill(null);
+  m.snap("b", `Call <code>buildHeap(arr, 8, swaps)</code>. The class's own heap is still empty.`);
+  m.snap("bg", `<code>n = 8</code> fits in capacity 10.`);
+  input.forEach((v,i)=>m.h[i]=v);
+  m.snap("bk", `Copy all 8 values into <code>heap</code> as they are. No comparisons yet.`);
+  m.size = 8;
+  m.snap("bs", `<code>size = 8</code>. Last non-leaf index = <code>8 / 2 - 1 = 3</code>. Indexes 4 to 7 are leaves, and a single leaf is already a valid heap.`, {cmp:[4,5,6,7], cur:3});
+  m.log("Input array");
+  for(let i=3;i>=0;i--){
+    const jump = m.steps.length;
+    m.phase = `Percolate Down at index ${i}`; m.vars = {n:8, i};
+    m.snap("bf", `${i===3?"Start at <code>i = size/2 - 1 = 3</code>":"<code>i--</code> moves backward to index "+i}. The subtrees below it are already heaps.`, {cur:i});
+    call(m, "bc", ()=>{ m.snap("bc", `Call <code>percolateDown(${i}, swaps)</code>.`, {cur:i}); percolateDown(m, i, ()=>{}); });
+    m.log(`Done index ${i}`); m.hist[m.hist.length-1].jump = jump;
+  }
+  m.phase = "Finished"; m.vars = {n:8, i:-1};
+  m.snap("bf", `<code>i = -1</code>, so <code>i &gt;= 0</code> is false and the loop ends.`);
+  m.vars = {}; m.snap("be", `Final heap: <b>${A(m)}</b>. Total swaps: <b>${m.swaps}</b>.`, {good:[0,1,2,3,4,5,6,7]});
+  return m.steps;
+}
+
+function runExtract(){
+  const m = machine([5,15,10,25,35,60,50,40]), counts = [];
+  m.phase = "Start: Heap A"; m.snap(null, `Heap A is ${A(m)}. The minimum is always at index 0. We will extract twice, each with its own swap counter.`, {cur:0});
+  for(let n=1;n<=2;n++){
+    const jump = m.steps.length; m.swaps = 0;
+    m.phase = `Extraction ${n}`; m.vars = {};
+    m.snap("x", `Call <code>extractMin(swaps${n})</code>. <code>swaps${n}</code> starts at 0.`, {cur:0});
+    m.snap("xg", `<code>size = ${m.size}</code>, so the heap is not empty.`);
+    const min = m.h[0]; m.vars = {minValue:min};
+    m.snap("xv", `Save the root: <code>minValue = ${min}</code>. This is what we will return.`, {cur:0});
+    const last = m.size-1; m.h[0] = m.h[last];
+    m.snap("xm", `Copy the last element ${m.h[last]} into the root. Removing the <b>last</b> slot keeps the tree complete, with no gaps in the array.`, {cur:0, cmp:[last], anim:[last,0,m.h[last]]});
+    m.size--;
+    m.snap("xs", `<code>size--</code> makes size ${m.size}. Index ${last} is now outside the active heap (the old value is still in memory, but ignored).`, {bad:[0], gone:last});
+    if(m.size>0) call(m, "xc", ()=>{ m.snap("xc", `The root has no parent, so it cannot move up. It may be too large, so call <code>percolateDown(0)</code>.`, {cur:0}); percolateDown(m, 0); });
+    m.snap("xr", `<code>return ${min}</code>. Removed <b>${min}</b> using <b>${m.swaps}</b> swap(s). Array: ${A(m)}`, {good:[...Array(m.size).keys()]});
+    m.log(`Extraction ${n}: removed ${min}, ${m.swaps} swap(s)`); m.hist[m.hist.length-1].jump = jump;
+  }
+  return m.steps;
+}
+
+function runDelete(initial, key){
+  const m = machine(initial);
+  m.phase = "Start"; m.vars = {key}; m.snap(null, `Heap: ${A(m)}. We will delete key <b>${key}</b>.`);
+  m.snap("k", `Call <code>deleteKey(${key}, swaps)</code>.`);
+  let index = -1; m.vars.index = index;
+  m.phase = "Find the key";
+  m.snap("ki", `<code>index = -1</code> means "not found yet".`);
+  for(let j=0;j<m.size;j++){
+    m.vars.j = j;
+    m.snap("kf", `Loop: check position <code>j = ${j}</code>.`, {cur:j});
+    const hit = m.h[j]===key;
+    m.snap("kq", `Is <code>heap[${j}] = ${m.h[j]}</code> equal to ${key}? ${hit?"<b>Yes.</b>":"No."} A heap is not sorted for searching, so we scan linearly.`, {cmp:[j]});
+    if(hit){ index=j; m.vars.index=j; m.snap("ka", `<code>index = ${j}</code>, then <code>break</code>.`, {cur:j}); break; }
+  }
+  delete m.vars.j;
+  m.phase = "Replace and shrink";
+  m.snap("kn", `<code>index = ${index}</code>, so the key was found.`, {cur:index});
+  const last = m.size-1, rep = m.h[last];
+  m.h[index] = rep;
+  m.snap("kr", `Overwrite ${key} with the last element ${rep}.`, {cur:index, cmp:[last], anim:[last,index,rep]});
+  m.size--;
+  m.snap("ks", `<code>size--</code> makes size ${m.size}. The old last slot is no longer part of the heap.`, {cur:index, gone:last});
+  m.snap("kl", `<code>index (${index}) == size (${m.size})</code>? No, so the replacement may need to move.`, {cur:index});
+  const p = Math.floor((index-1)/2), up = index>0 && m.h[index] < m.h[p];
+  m.vars.parent = index>0?p:undefined;
+  m.phase = "Choose a direction";
+  m.snap("kc", up ? `Is ${rep} &lt; parent ${m.h[p]}? <b>Yes.</b> The replacement is too small, so it must move <b>UP</b>.` : (index>0?`Is ${rep} &lt; parent ${m.h[p]}? <b>No.</b> `:`The index is the root. `)+`So check <b>DOWNWARD</b>.`, up?{bad:[index],cmp:[p]}:{cur:index,cmp:index>0?[p]:[]});
+  const line = up?"ku":"kd";
+  call(m, line, ()=>{ m.snap(line, `Call <code>${up?"percolateUp":"percolateDown"}(${index}, swaps)</code>.`, {cur:index}); up ? percolateUp(m,index) : percolateDown(m,index); });
+  m.phase = "Finished"; m.vars = {key};
+  m.snap("ke", `Deleted ${key}. Final array: <b>${A(m)}</b>. Total swaps: <b>${m.swaps}</b>.`, {good:[...Array(m.size).keys()]});
+  m.log(`Delete ${key}, ${m.swaps} swap(s)`); m.hist[m.hist.length-1].jump = 0;
+  return m.steps;
+}
+
+const OPS = [
+ {tab:"1. Insert (Percolate Up)", fns:["insert","up","mySwap"], run:runInsert,
+  intro:"<b>Insert:</b> put the new value at the end of the array, then let it climb while it is smaller than its parent. <code>size++</code> brings the new slot into the active heap, so <code>size - 1</code> is exactly the new element."},
+ {tab:"2. Build Heap (Bottom-Up)", fns:["build","down","mySwap"], run:runBuild,
+  intro:"<b>Build Heap:</b> all values are already in the array. Percolate Down from the last non-leaf <code>n/2 - 1</code> back to the root. Leaves after it have nothing to move down to. Starting at the root would fail, because the subtrees below must be heaps first."},
+ {tab:"3. Extract Min (Percolate Down)", fns:["extract","down","mySwap"], run:runExtract,
+  intro:"<b>Extract Min:</b> save the root, move the last element into its place, shrink the heap, then sink that element. We go down because the root has no parent."},
+ {tab:"4. Delete Arbitrary Key", fns:["del","down","up","mySwap"], run:null,
+  intro:"<b>Delete a key:</b> find it, replace it with the last element, shrink, then repair. <b>General rule:</b> if the replacement is smaller than its parent, Percolate Up; otherwise Percolate Down (it may also stay where it is)."}
+];
+const CASES = [
+ {name:"Lab: delete 25 (goes down)", h:[15,25,40,50,35,60], key:25},
+ {name:"Bonus: delete 11 (goes up)", h:[1,10,2,11,12,3,4], key:11}
+];
+
+/* ---------- UI ---------- */
+const $ = id => document.getElementById(id);
+let op = 0, delCase = 0, timer = null, selected = -1, raf = 0;
+const pos = [0,0,0,0], cache = {};
+const stepsFor = () => { const k = op===3?"3-"+delCase:String(op); return cache[k] || (cache[k] = op===3?runDelete(CASES[delCase].h,CASES[delCase].key):OPS[op].run()); };
+const XY = [[350,35],[175,112],[525,112],[88,189],[263,189],[438,189],[613,189],[44,272],[132,272],[219,272]];
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, parent){ const e=document.createElementNS(NS,tag); for(const k in attrs) e.setAttribute(k,attrs[k]); parent.appendChild(e); return e; }
+const svg = $("tree"), edges = [], nodes = [], cells = [];
+for(let i=1;i<10;i++){ const p=(i-1)>>1; edges[i]=el("line",{x1:XY[p][0],y1:XY[p][1],x2:XY[i][0],y2:XY[i][1],class:"edge"},svg); }
+XY.forEach(([x,y],i)=>{ const g=el("g",{class:"node",transform:`translate(${x},${y})`},svg); el("circle",{r:25},g); el("text",{y:6},g); el("text",{y:41,class:"idx"},g).textContent="i="+i; g.onclick=()=>{selected=i;render(false)}; nodes[i]=g; });
+const ghost = el("g",{class:"ghost"},svg); el("circle",{r:22},ghost); el("text",{y:6},ghost); ghost.style.display="none";
+for(let i=0;i<10;i++){ const w=document.createElement("div"); w.innerHTML=`<div class="cell"></div><div class="ix">${i}</div>`; w.firstChild.onclick=()=>{selected=i;render(false)}; $("arr").appendChild(w); cells[i]=w.firstChild; }
+
+let shownCode = -1, lineEls = {};
+function highlight(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+  .replace(/(\/\/.*)$|\b(void|int|if|else|while|for|return|break)\b|\b(\d+)\b/g,(m,c,k,n)=>c?`<span class="c">${c}</span>`:k?`<span class="k">${k}</span>`:`<span class="num">${n}</span>`); }
+function buildCode(){
+  const box=$("code"); box.innerHTML=""; lineEls={}; let n=1;
+  OPS[op].fns.forEach(f=>{ (SRC[f]+"\n ").split("\n").forEach(raw=>{
+    const tag=(raw.match(/@(\w+)$/)||[])[1], d=document.createElement("div"); d.className="cl";
+    d.innerHTML=`<span class="n">${n++}</span><span>${highlight(raw.replace(/\s*@\w+$/,""))}</span>`;
+    box.appendChild(d); if(tag) lineEls[tag]=d; }); });
+  shownCode=op;
+}
+
+function fly(from,to,val,done){
+  const [x1,y1]=XY[from],[x2,y2]=XY[to], t0=performance.now();
+  ghost.style.display=""; ghost.querySelector("text").textContent=val;
+  const label=nodes[to].querySelector("text"); label.style.opacity=0;
+  const tick=t=>{ const k=Math.max(0,Math.min(1,(t-t0)/700)), e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+    ghost.setAttribute("transform",`translate(${x1+(x2-x1)*e},${y1+(y2-y1)*e-Math.sin(Math.PI*e)*30})`);
+    if(k<1) raf=requestAnimationFrame(tick); else { ghost.style.display="none"; label.style.opacity=1; } };
+  tick(t0);
+}
+
+function render(animate){
+  const steps=stepsFor(), k=pos[op], s=steps[k], prev=steps[Math.max(0,k-1)];
+  cancelAnimationFrame(raf); ghost.style.display="none"; nodes.forEach(n=>n.querySelector("text").style.opacity=1);
+  if(shownCode!==op) buildCode();
+  Object.values(lineEls).forEach(e=>e.classList.remove("hl","caller"));
+  s.callers.forEach(t=>lineEls[t]&&lineEls[t].classList.add("caller"));
+  const cur=lineEls[s.line];
+  if(cur){ cur.classList.remove("caller"); cur.classList.add("hl"); const box=$("code"); box.scrollTop=cur.offsetTop-box.clientHeight/2; }
+  else $("code").scrollTop=0;
+  $("codeTitle").textContent="C++ code: "+OPS[op].tab.slice(3)+"  (blue = executing, grey = waiting caller)";
+  $("phase").textContent=s.phase; $("text").innerHTML=s.text;
+  $("intro").innerHTML=OPS[op].intro;
+  [...$("tabs").children].forEach((b,i)=>b.classList.toggle("on",i===op));
+  const chips=$("chips"); chips.innerHTML="";
+  if(op===3) CASES.forEach((c,i)=>{ const b=document.createElement("button"); b.textContent=c.name; if(i===delCase)b.className="on"; b.onclick=()=>{stop();delCase=i;pos[3]=0;render(false)}; chips.appendChild(b); });
+
+  const names=["i","size","parent","leftChild","rightChild","smallerChild","swaps","temp"];
+  const extra=Object.keys(s.vars).filter(n=>!names.includes(n));
+  const val=(st,n)=>n==="size"?st.size:n==="swaps"?st.swaps:st.vars[n];
+  $("vars").innerHTML=names.concat(extra).map(n=>{ const v=val(s,n), changed=k>0&&v!==val(prev,n);
+    let note=""; if(["i","parent","leftChild","rightChild","smallerChild","index","j"].includes(n)&&v>=0&&v<s.size) note=` <small style="display:inline">→ ${s.h[v]}</small>`;
+    return `<div class="var ${v===undefined?"off":""} ${changed&&v!==undefined?"chg":""}"><small>${n}</small><b>${v===undefined?"—":v}</b>${note}</div>`; }).join("");
+
+  const total = op===2 ? [1,2].map(n=>{ const h=s.hist[n-1]; const active=s.phase==="Extraction "+n; const done=steps.filter(x=>x.phase==="Extraction "+n).pop().swaps; return `<span class="stat">Extraction ${n} swaps<b>${h?done:active?s.swaps:0}</b></span>`; }).join("")
+    : `<span class="stat">Total swaps<b>${s.swaps}</b></span>`;
+  $("stats").innerHTML=`<span class="stat">Heap size<b>${s.size}</b></span>${total}`;
+
+  const role=i=>s.good.includes(i)?"good":s.bad.includes(i)?"bad":s.cur===i?"cur":s.cmp.includes(i)?"cmp":"";
+  for(let i=0;i<10;i++){
+    const active=i<s.size, pending=!active&&(s.cur===i||s.cmp.includes(i)||s.gone===i||(s.anim&&s.anim.includes(i,0)&&s.anim.indexOf(i)<2));
+    const show=active||pending;
+    nodes[i].style.display=show?"":"none";
+    nodes[i].setAttribute("class",`node ${role(i)} ${!active&&!role(i)?"gone":""} ${selected===i?"sel":""}`);
+    nodes[i].querySelector("text").textContent=s.h[i]??"";
+    cells[i].className=`cell ${role(i)} ${!active&&!role(i)?"off":""} ${selected===i?"sel":""}`;
+    cells[i].textContent=s.h[i]??"·";
+    if(i){ const p=(i-1)>>1; edges[i].style.display=show?"":"none"; edges[i].setAttribute("class","edge"+(active&&s.h[i]<s.h[p]?" bad":"")); }
+  }
+  if(animate&&s.anim) fly(...s.anim);
+
+  const fmt=(st,other)=>"["+st.h.slice(0,st.size).map((v,i)=>i>=other.size||other.h[i]!==v?`<mark>${v}</mark>`:v).join(", ")+"]  size="+st.size;
+  $("ba").innerHTML=`<span>Before</span><span>${fmt(prev,s)}</span><span>After</span><span>${fmt(s,prev)}</span>`;
+
+  const i=selected>=0?selected:(s.cur ?? 0), who=j=>j<s.size?`${j} (value ${s.h[j]})`:`${j} (not in heap)`;
+  $("formula").innerHTML=`${selected>=0?"Selected":"Following current node:"} i = ${who(i)}<br>parent = (${i} - 1) / 2 = ${i?who((i-1)>>1):"none (root)"}<br>leftChild = 2×${i} + 1 = ${who(2*i+1)}<br>rightChild = 2×${i} + 2 = ${who(2*i+2)}`;
+
+  const hist=$("history"); hist.innerHTML=s.hist.length?"":'<span style="color:var(--muted);font-size:13px">Arrays appear here as you step forward.</span>';
+  s.hist.forEach(h=>{ const b=document.createElement("button"); b.className="h"; b.innerHTML=`<span>${h.label}</span><span>[${h.arr.join(", ")}]</span>`; b.onclick=()=>{stop();pos[op]=h.at;render(false)}; hist.appendChild(b); });
+  hist.scrollTop=hist.scrollHeight;
+
+  $("count").textContent=`Step ${k} / ${steps.length-1}`;
+  $("fill").style.width=(100*k/(steps.length-1))+"%";
+  $("prev").disabled=k===0; $("next").disabled=$("play").disabled=k===steps.length-1;
+  $("pause").disabled=!timer; $("play").classList.toggle("on",!!timer);
+  $("prevOp").disabled=op===0; $("nextOp").disabled=op===3;
+}
+
+function stop(){ clearInterval(timer); timer=null; }
+function move(d){ const n=pos[op]+d; if(n<0||n>=stepsFor().length) return; pos[op]=n; render(d>0); }
+function setOp(n){ if(n<0||n>3) return; stop(); op=n; render(false); }
+function play(){ if(timer||pos[op]>=stepsFor().length-1) return; timer=setInterval(()=>{ move(1); if(pos[op]>=stepsFor().length-1){stop();render(false)} },+$("speed").value); move(1); }
+OPS.forEach((o,i)=>{ const b=document.createElement("button"); b.textContent=o.tab; b.onclick=()=>setOp(i); $("tabs").appendChild(b); });
+$("next").onclick=()=>{stop();move(1)}; $("prev").onclick=()=>{stop();move(-1)};
+$("play").onclick=play; $("pause").onclick=()=>{stop();render(false)};
+$("reset").onclick=()=>{stop();pos[op]=0;render(false)};
+$("prevOp").onclick=()=>setOp(op-1); $("nextOp").onclick=()=>setOp(op+1);
+$("speed").onchange=()=>{ if(timer){stop();play()} };
+document.addEventListener("keydown",e=>{
+  const a={ArrowLeft:()=>{stop();move(-1)},ArrowRight:()=>{stop();move(1)},ArrowUp:()=>setOp(op-1),ArrowDown:()=>setOp(op+1)}[e.key];
+  if(!a||e.ctrlKey||e.altKey||e.metaKey) return; e.preventDefault(); if(document.activeElement) document.activeElement.blur(); a();
+});
+
+/* ---------- Full program ---------- */
+const body = f => strip(SRC[f]).filter(l=>!l.startsWith("//")).map(l=>"    "+l).join("\n");
+const FULL = `#include <iostream>
+using namespace std;
+
+class MinHeap {
+private:
+    int heap[10];
+    int size;
+
+${["mySwap","up","down"].map(body).join("\n\n")}
+
+public:
+    MinHeap() { size = 0; }
+
+${["insert","build","extract","del"].map(body).join("\n\n")}
+
+    void print() {
+        cout << "[";
+        for (int i = 0; i < size; i++) {
+            if (i > 0) cout << ", ";
+            cout << heap[i];
+        }
+        cout << "]" << endl;
+    }
+};
+
+int main() {
+    int values[8] = {40, 15, 60, 10, 35, 5, 50, 25};
+
+    MinHeap a;
+    int insertSwaps = 0;
+    for (int i = 0; i < 8; i++) {
+        a.insert(values[i], insertSwaps);
+        a.print();
+    }
+    cout << "Insert swaps: " << insertSwaps << endl;
+
+    MinHeap b;
+    int buildSwaps = 0;
+    b.buildHeap(values, 8, buildSwaps);
+    b.print();
+    cout << "Build swaps: " << buildSwaps << endl;
+
+    for (int n = 0; n < 2; n++) {
+        int swaps = 0;
+        int removed = a.extractMin(swaps);
+        cout << "Removed " << removed << ", swaps " << swaps << ": ";
+        a.print();
+    }
+
+    int deleteSwaps = 0;
+    a.deleteKey(25, deleteSwaps);
+    cout << "After delete, swaps " << deleteSwaps << ": ";
+    a.print();
+    return 0;
+}
+`;
+$("full").textContent=FULL;
+$("copy").onclick=()=>{ const fail=()=>{ const r=document.createRange(); r.selectNodeContents($("full")); const g=getSelection(); g.removeAllRanges(); g.addRange(r); $("copy").textContent="Selected: press Ctrl+C"; };
+  navigator.clipboard ? navigator.clipboard.writeText(FULL).then(()=>$("copy").textContent="Copied",fail) : fail(); };
+render(false);
+</script>
+</body>
+</html>
